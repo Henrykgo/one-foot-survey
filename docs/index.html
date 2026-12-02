@@ -749,11 +749,18 @@
     d ? showCard(d, false) : hideCard();
   });
   svg.on("pointerleave", e => { if (e.pointerType === "mouse" && state.pinned == null) hideCard(); });
+  // iPhone Safari and Instagram's in-app browser report taps as "mouse" clicks, so the click event
+  // can't be trusted. Use the pointerdown that started it, and require a device that can hover.
+  let lastPointer = "touch";
+  svg.on("pointerdown", e => { lastPointer = e.pointerType || "touch"; });
+  const realMouse = () => lastPointer === "mouse" && matchMedia("(hover: hover) and (pointer: fine)").matches;
   svg.on("click", e => {
-    const d = nearest(e, e.pointerType === "mouse" ? 24 : 34);
+    const mouse = realMouse();
+    const d = nearest(e, mouse ? 24 : 34);
     if (!d) { hideCard(); return; }
-    // Desktop: clicking a named dot goes straight to their Instagram.
-    if (e.pointerType === "mouse" && d.p.handle && !DATA.sample) { window.open(igUrl(d.p.handle), "_blank", "noopener"); return; }
+    // Desktop: the hover card already showed the stats, so clicking a named dot opens their Instagram.
+    // Phones: a tap always opens the stats card first; the card has the Instagram button.
+    if (mouse && d.p.handle && !DATA.sample) { window.open(igUrl(d.p.handle), "_blank", "noopener"); return; }
     showCard(d, true);
   });
 
