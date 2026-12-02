@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>One-Foot Jumper Survey</title>
+<meta name="description" content="How strong are one-foot jumpers? Survey results plotted jumper by jumper: one-foot vertical against squat, cleans, body weight and height.">
+<meta property="og:title" content="How strong are one-foot jumpers?">
+<meta property="og:description" content="Survey results plotted jumper by jumper. Tap a ringed dot to see who it is.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page:      light-dark(#f9f9f7, #0d0d0d);
+    --surface:   light-dark(#fcfcfb, #1a1a19);
+    --raised:    light-dark(#ffffff, #232322);
+    --ink:       light-dark(#0b0b0b, #f0efec);
+    --ink-2:     light-dark(#52514e, #c3c2b7);
+    --muted:     #898781;
+    --grid:      light-dark(#e1e0d9, #2c2c2a);
+    --axis:      light-dark(#c3c2b7, #383835);
+    --border:    light-dark(rgba(11,11,11,.10), rgba(255,255,255,.10));
+    --s1:        light-dark(#2a78d6, #3987e5);
+    --s2:        light-dark(#eb6834, #d95926);
+    --s3:        light-dark(#1baf7a, #199e70);
+    --off:       light-dark(#c9c8c1, #4a4a47);
+    --accent:    var(--s1);
+    --sample-bg: light-dark(#fff4dc, #3a2c0c);
+    --sample-ink:light-dark(#6b4a00, #f5d58a);
+    --radius: 14px;
+    accent-color: var(--accent);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  .sample {
+    background: var(--sample-bg); color: var(--sample-ink);
+    border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 20px;
+  }
+  .sample[hidden] { display: none; }
+
+  header .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+    margin: 0 0 6px;
+  }
+  h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 10px; font-weight: 800; text-wrap: balance; }
+  header p.lede { color: var(--ink-2); margin: 0; max-width: 62ch; font-size: 16px; text-wrap: pretty; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 24px 0 26px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .tile b { display: block; font-size: 26px; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; }
+  .tile span { color: var(--ink-2); font-size: 13px; }
+  @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile b { font-size: 22px; } }
+
+  .tabs-label { font-size: 13px; color: var(--ink-2); font-weight: 600; margin: 0 0 8px; }
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: 0 -16px 14px; padding-inline: 16px;
+    scroll-snap-type: x proximity;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none; scroll-snap-align: start;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-2);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: 8px 14px; cursor: pointer; transition: background .15s, color .15s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .tab:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; font-size: 14px; }
+  .controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+  select, input[type="search"] {
+    font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-height: 34px;
+  }
+  input[type="search"] { width: 170px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--ink-2); padding: 6px 10px; cursor: pointer; min-height: 32px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+  .custom { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; font-size: 14px; }
+  .custom[hidden] { display: none; }
+  .custom label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+  .custom select { max-width: 100%; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 12px; }
+  .card h2 { font-size: 18px; margin: 0 0 2px; letter-spacing: -.01em; text-wrap: balance; }
+  .card .sub { color: var(--ink-2); font-size: 14px; margin: 0 0 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; min-height: 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend i.bar { width: 3px; height: 14px; border-radius: 2px; background: var(--s1); opacity: .45; }
+  .bar { fill: none; stroke-width: 2px; stroke-linecap: round; opacity: .32; transition: opacity .15s; }
+  .bar.open { stroke-dasharray: 2 4; }
+  .bar.hot { opacity: .95; stroke-width: 3px; }
+  .bar.dim { opacity: .08; }
+  .legend i.ring { background: transparent; border: 2px solid var(--ink); width: 12px; height: 12px; }
+
+  .plot { position: relative; touch-action: manipulation; }
+  .plot svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
+  .plot .tick text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .plot .tick line { stroke: var(--grid); }
+  .plot .domain { stroke: var(--axis); }
+  .plot .axis-title { fill: var(--ink-2); font-size: 13px; font-weight: 600; }
+  .dot { stroke: var(--surface); stroke-width: 1.5px; }
+  .dot.named { stroke: var(--ink); stroke-width: 2px; }
+  .dot.dim { opacity: .28; }
+  .dot.hot { stroke: var(--ink); stroke-width: 3px; }
+  .count { color: var(--ink-2); font-size: 13px; margin: 8px 0 0; }
+  .compare { font-size: 14px; margin: 6px 0 0; font-weight: 600; }
+  .compare[hidden] { display: none; }
+  .empty[hidden] { display: none; }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); font-size: 15px; pointer-events: none; }
+
+  /* Jumper card: floats beside the dot on desktop, slides up as a sheet on phones */
+  .jumper {
+    position: absolute; z-index: 5; width: 270px; pointer-events: auto;
+    background: var(--raised); color: var(--ink); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 12px 14px; font-size: 14px;
+  }
+  .jumper[hidden] { display: none; }
+  .jumper .who { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .jumper .meta { color: var(--ink-2); font-size: 13px; margin: 1px 0 8px; }
+  .jumper dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+  .jumper dt { color: var(--ink-2); }
+  .jumper dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+  .jumper dd.none { color: var(--muted); font-weight: 400; }
+  .jumper .ig {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px;
+    background: var(--ink); color: var(--page); text-decoration: none; font-weight: 650;
+    border-radius: 9px; padding: 9px 12px;
+  }
+  .jumper .ig[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .jumper .hint { color: var(--muted); font-size: 12px; margin-top: 6px; text-align: center; }
+  .jumper .close { border: 0; background: none; color: var(--ink-2); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
+  .jumper.sheet {
+    position: fixed; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: 480px; margin: 0 auto;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    animation: up .18s ease-out;
+  }
+  @keyframes up { from { transform: translateY(16px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .jumper.sheet { animation: none; } }
+
+  details.table { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 14px; }
+  details.table summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
+  .tablewrap { max-height: 360px; overflow: auto; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; }
+
+  /* "You": add-yourself bar, star, stats and dialogs */
+  .youbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 14px; }
+  .btn {
+    font: inherit; font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  }
+  .btn[hidden] { display: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ghost { background: none; color: var(--ink-2); }
+  .fine { color: var(--ink-2); font-size: 13px; margin: 0; }
+  .me-star { fill: var(--ink); stroke: var(--surface); stroke-width: 2px; }
+  .me-label { fill: var(--ink); font-size: 13px; font-weight: 800; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .legend i.star { width: auto; height: auto; border-radius: 0; font-style: normal; color: var(--ink); font-size: 14px; line-height: 1; }
+  .mestats[hidden] { display: none; }
+  .mestats { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: light-dark(#eef4fc, #16233a); font-size: 14px; }
+  .mestats h3 { font-size: 14px; margin: 0 0 6px; }
+  .mestats ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .mestats b { font-variant-numeric: tabular-nums; }
+
+  .dlg {
+    border: 0; border-radius: 16px; padding: 20px; width: min(460px, calc(100% - 24px));
+    background: var(--raised); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+  .dlg::backdrop { background: rgba(0,0,0,.5); }
+  .dlg h3 { margin: 0 0 4px; font-size: 20px; }
+  .dlg .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .fields label.wide { grid-column: 1 / -1; }
+  .fields input, .fields select {
+    font: inherit; font-size: 16px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; min-height: 40px; width: 100%;
+  }
+  .fields .ftin { display: flex; gap: 6px; }
+  .fields input:user-invalid { border-color: #d03b3b; }
+  .formerr { color: #d03b3b; font-size: 14px; margin: 10px 0 0; }
+  .formerr[hidden] { display: none; }
+  @media (max-width: 420px) { .fields { grid-template-columns: 1fr; } }
+  .dlg.story { width: min(420px, calc(100% - 24px)); text-align: center; }
+  .dlg.story img { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 12px; }
+  .dlg.story .row { justify-content: center; }
+  .dlg.story .fine { margin-top: 10px; }
+
+  .notes { color: var(--ink-2); font-size: 14px; margin-top: 28px; display: grid; gap: 6px; max-width: 70ch; }
+  .notes h3 { color: var(--ink); font-size: 15px; margin: 0 0 2px; }
+  .notes p { margin: 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+  .err { color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sample" id="sample" hidden><strong>Sample data.</strong> These are made-up answers to preview the page. Real results are coming once enough jumpers have answered.</div>
+
+  <header>
+    <p class="eyebrow">One-foot jumper survey</p>
+    <h1>How strong are one-foot jumpers?</h1>
+    <p class="lede">Each dot is one jumper. Pick a view to see how one-foot vertical lines up with strength and size. Ringed dots belong to jumpers who agreed to be named. Tap one to see their Instagram.</p>
+  </header>
+
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+  <p class="tabs-label" id="tabs-label">One-foot vertical vs</p>
+  <div class="tabs" role="tablist" aria-labelledby="tabs-label" id="tabs"></div>
+
+  <div class="custom" id="custom" hidden>
+    <label>Across (X) <select id="xSel"></select></label>
+    <label>Up (Y) <select id="ySel"></select></label>
+  </div>
+
+  <div class="controls">
+    <label>Colour <select id="colorSel">
+      <option value="none">One colour</option>
+      <option value="sex">Sex</option>
+      <optgroup label="Has played">
+        <option value="sport:Basketball">Basketball</option>
+        <option value="sport:Volleyball">Volleyball</option>
+        <option value="sport:High jump">High jump</option>
+        <option value="sport:Long jump or triple jump">Long or triple jump</option>
+        <option value="sport:Dunking">Dunking</option>
+      </optgroup>
+    </select></label>
+    <span class="seg" role="group" aria-label="Units">
+      <button type="button" data-units="metric">cm · kg</button>
+      <button type="button" data-units="imperial">in · lb</button>
+    </span>
+    <label><input type="checkbox" id="namedOnly"> Named only</label>
+    <label>Find <input type="search" id="find" list="handles" placeholder="@handle" autocomplete="off" spellcheck="false"></label>
+    <datalist id="handles"></datalist>
+  </div>
+
+  <div class="youbar">
+    <button type="button" class="btn primary" id="meBtn">★ Add yourself</button>
+    <button type="button" class="btn" id="storyBtn">Share to story</button>
+    <span class="fine" id="youHint">See where you'd land. Your numbers stay on your device.</span>
+  </div>
+
+  <section class="card" aria-labelledby="chart-title">
+    <h2 id="chart-title"></h2>
+    <p class="sub" id="chart-sub"></p>
+    <div class="legend" id="legend"></div>
+    <div class="plot" id="plot">
+      <svg id="svg" role="img" aria-labelledby="chart-title"></svg>
+      <div class="empty" id="empty" hidden>Not enough answers for this view yet.</div>
+      <div class="jumper" id="jumper" hidden role="dialog" aria-label="Jumper details"></div>
+    </div>
+    <p class="count" id="count"></p>
+    <p class="compare" id="compare" hidden></p>
+    <div class="mestats" id="mestats" hidden></div>
+    <details class="table" id="tableDetails">
+      <summary>Show this view as a table</summary>
+      <div class="tablewrap"><table id="table"></table></div>
+    </details>
+  </section>
+
+  <section class="notes">
+    <h3>How to read this</h3>
+    <p><strong>Verticals</strong> were answered in ranges (5 cm or 2 in), so each dot sits at the middle of the range the jumper picked: everyone who picked "95–99 cm" is at the same height. Inch ranges (2 in ≈ 5.1 cm) don't line up exactly with cm ranges, so a cm answer and an inch answer can sit a centimetre or two apart. The faint line through each dot shows the whole range they picked (dashed for open-ended answers like "48 in or more"). Dots with identical answers are nudged sideways so you can tap each one. The card shows the exact range they picked.</p>
+    <p><strong>Lifts are optional.</strong> Not everyone squats or cleans, so lift views put jumpers who didn't log that lift in their own column on the left, at their real vertical. A blank can mean they don't do that lift or have just never tested a max.</p>
+    <p><strong>Relative lifts</strong> are the lift divided by body weight (1.5× means 1.5 times body weight). Everything is self-reported all-time bests from jumpers aged 18 or over.</p>
+  </section>
+  <footer id="footer"></footer>
+</div>
+
+<dialog class="dlg" id="meDlg" aria-labelledby="meDlgTitle">
+  <form id="meForm" novalidate>
+    <h3 id="meDlgTitle">Add yourself</h3>
+    <p class="fine">Your numbers stay on this device. Nothing is sent or saved anywhere else. Fields marked * are needed; leave the rest blank.</p>
+    <div class="fields" id="meFields"></div>
+    <p class="formerr" id="meErr" hidden></p>
+    <div class="row">
+      <button type="submit" class="btn primary">Show me on the chart</button>
+      <button type="button" class="btn" id="meCancel">Cancel</button>
+      <button type="button" class="btn ghost" id="meRemove" hidden>Remove me</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg story" id="storyDlg" aria-label="Story image">
+  <img id="storyImg" alt="Story image of the current chart">
+  <div class="row">
+    <button type="button" class="btn primary" id="storyShare" hidden>Share…</button>
+    <a class="btn primary" id="storyDownload" download="one-foot-survey-story.png">Save image</a>
+    <button type="button" class="btn" id="storyClose">Close</button>
+  </div>
+  <p class="fine">Made from the view you're on. On a phone you can also press and hold the image to save it.</p>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(() => {
+  "use strict";
+  const KG_TO_LB = 2.20462, CM_PER_IN = 2.54;
+
+  // ---------- Measures ----------
+  // Values are in cm / kg; `band` measures are answered as ranges and get jittered.
+  const M = {
+    one:      { label: "One-foot vertical", kind: "len", band: p => p.one, miss: "didn't know their one-foot vertical" },
+    two:      { label: "Two-foot vertical", kind: "len", band: p => p.two, miss: "didn't log a two-foot vertical" },
+    diff:     { label: "One-foot minus two-foot vertical", kind: "len", miss: "didn't log both verticals",
+                calc: (p, i) => (p.one && p.two) ? jit(p.one, i, "one") - jit(p.two, i, "two") : null },
+    height:   { label: "Height", kind: "len", calc: p => p.height },
+    weight:   { label: "Body weight", kind: "mass", calc: p => p.weight },
+    bmi:      { label: "BMI", kind: "plain", calc: p => p.weight / (p.height / 100) ** 2 },
+    relSquat: { label: "Back squat ÷ body weight", kind: "ratio", calc: p => p.squat ? p.squat / p.weight : null, miss: "didn't log a back squat" , lift: "back squat" },
+    relClean: { label: "Power clean ÷ body weight", kind: "ratio", calc: p => p.clean ? p.clean / p.weight : null, miss: "didn't log a power clean" , lift: "power clean" },
+    relHang:  { label: "Hang power clean ÷ body weight", kind: "ratio", calc: p => p.hang ? p.hang / p.weight : null, miss: "didn't log a hang power clean" , lift: "hang clean" },
+    squat:    { label: "Back squat", kind: "mass", calc: p => p.squat, miss: "didn't log a back squat" , lift: "back squat" },
+    clean:    { label: "Power clean", kind: "mass", calc: p => p.clean, miss: "didn't log a power clean" , lift: "power clean" },
+    hang:     { label: "Hang power clean", kind: "mass", calc: p => p.hang, miss: "didn't log a hang power clean" , lift: "hang clean" },
+  };
+  const PRESETS = [
+    { id: "squat",  tab: "Back squat",       x: "relSquat", y: "one" },
+    { id: "weight", tab: "Body weight",      x: "weight",   y: "one" },
+    { id: "height", tab: "Height",           x: "height",   y: "one" },
+    { id: "bmi",    tab: "BMI",              x: "bmi",      y: "one" },
+    { id: "clean",  tab: "Power clean",      x: "relClean", y: "one" },
+    { id: "hang",   tab: "Hang power clean", x: "relHang",  y: "one" },
+    { id: "two",    tab: "Two-foot vertical", x: "two",     y: "one" },
+    { id: "custom", tab: "Custom…" },
+  ];
+  const SUBS = {
+    squat:  "Back squat as a multiple of body weight.",
+    weight: "Body weight on its own.",
+    height: "Taller jumpers have longer levers but more to lift.",
+    bmi:    "Body weight relative to height.",
+    clean:  "Power clean as a multiple of body weight.",
+    hang:   "Hang power clean as a multiple of body weight.",
+    two:    "Dots above the dashed line jump higher off one foot than off two.",
+  };
+
+  // ---------- Range answers sit at the middle of their range; the hash only spreads dots across the lift column ----------
+  function hash(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rand01(seed) { let t = seed + 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  // Everyone who picked the same range gets the same height (no random spread).
+  function jit(b) { return (b.lo + b.hi) / 2; }
+  function val(key, p, i) {
+    const m = M[key];
+    if (m.band) { const b = m.band(p); return b ? jit(b, i, key) : null; }
+    const v = m.calc(p, i); return (v == null || !isFinite(v)) ? null : v;
+  }
+
+  // ---------- State ----------
+  const state = { view: "squat", x: "relSquat", y: "one", color: "none", units: "metric", namedOnly: false, focus: null, pinned: null };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  state.units = store.get("units") || ((navigator.language || "").toLowerCase() === "en-us" ? "imperial" : "metric");
+  readHash();
+
+  // ---------- Units / formatting ----------
+  const imp = () => state.units === "imperial";
+  function conv(kind, v) { if (v == null) return v; if (kind === "len" && imp()) return v / CM_PER_IN; if (kind === "mass" && imp()) return v * KG_TO_LB; return v; }
+  function unit(kind) { return kind === "len" ? (imp() ? "in" : "cm") : kind === "mass" ? (imp() ? "lb" : "kg") : kind === "ratio" ? "× body weight" : ""; }
+  function axisLabel(key) { const m = M[key], u = unit(m.kind); return m.kind === "ratio" ? m.label : u ? `${m.label} (${u})` : m.label; }
+  function tickFmt(kind) { return kind === "ratio" ? (v => d3.format(".1f")(v) + "×") : d3.format("~g"); }
+  function fmtNum(kind, v) {
+    if (v == null) return null;
+    const c = conv(kind, v);
+    if (kind === "ratio") return c.toFixed(2) + "×";
+    if (kind === "plain") return c.toFixed(1);
+    return `${Math.round(c)} ${unit(kind)}`;
+  }
+  function fmtHeight(cm) {
+    if (!imp()) return `${Math.round(cm)} cm`;
+    const t = Math.round(cm / CM_PER_IN); return `${Math.floor(t / 12)}′${t % 12}″`;
+  }
+  function fmtBand(b) {
+    if (!b) return null;
+    if (b.exact) return `${Math.round(conv("len", b.lo))} ${unit("len")}`;
+    const answeredIn = /cm/.test(b.label) ? "metric" : "imperial";
+    if (answeredIn === state.units) return b.label.replace("-", "–");
+    const f = v => Math.round(conv("len", v)), u = unit("len");
+    if (b.label.startsWith("Under")) return `under ≈${f(b.hi)} ${u}`;
+    if (b.open) return `≈${f(b.lo)} ${u} or more`;
+    return `≈${f(b.lo)}–${f(b.hi)} ${u}`;
+  }
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const svg = d3.select("#svg"), plotEl = $("plot"), card = $("jumper");
+  let DATA, people = [], rendered = [], delaunay = null, scales = null;
+  let me = null, layout = null, storyUrl = null, storyFile = null;
+
+  fetch("data.json", { cache: "no-cache" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(init)
+    .catch(() => {
+      document.querySelector(".card").innerHTML =
+        '<div class="err">Couldn\'t load the survey data. If you opened this file directly, serve the folder instead (e.g. <code>python3 -m http.server</code> inside <code>docs/</code>).</div>';
+    });
+
+  function init(data) {
+    DATA = data;
+    people = data.people.map((p, i) => ({ ...p, i }));
+    $("sample").hidden = !data.sample;
+    $("footer").textContent = `${data.responses} responses · updated ${new Date(data.generated + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })} · self-reported, anonymous unless the jumper opted in to be named.`;
+
+    // tabs
+    const tabs = $("tabs");
+    PRESETS.forEach(pr => {
+      const b = document.createElement("button");
+      b.className = "tab"; b.type = "button"; b.role = "tab"; b.dataset.view = pr.id; b.textContent = pr.tab;
+      b.addEventListener("click", () => setView(pr.id));
+      tabs.append(b);
+    });
+    tabs.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const idx = PRESETS.findIndex(p => p.id === state.view);
+      const next = PRESETS[(idx + (e.key === "ArrowRight" ? 1 : PRESETS.length - 1)) % PRESETS.length];
+      setView(next.id); tabs.querySelector(`[data-view="${next.id}"]`).focus();
+    });
+
+    // custom axis pickers
+    for (const sel of [$("xSel"), $("ySel")]) {
+      for (const [k, m] of Object.entries(M)) { const o = document.createElement("option"); o.value = k; o.textContent = m.label; sel.append(o); }
+      sel.addEventListener("change", () => { state[sel.id[0]] = sel.value; render(); writeHash(); });
+    }
+
+    $("colorSel").value = state.color;
+    $("colorSel").addEventListener("change", e => { state.color = e.target.value; render(); writeHash(); });
+    document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { state.units = b.dataset.units; store.set("units", state.units); render(); renderTiles(); }));
+    $("namedOnly").addEventListener("change", e => { state.namedOnly = e.target.checked; render(); });
+
+    // find a named jumper
+    const named = people.filter(p => p.handle).sort((a, b) => a.handle.localeCompare(b.handle));
+    named.forEach(p => { const o = document.createElement("option"); o.value = "@" + p.handle; $("handles").append(o); });
+    $("find").addEventListener("change", e => {
+      const h = e.target.value.trim().replace(/^@/, "").toLowerCase();
+      const p = named.find(q => q.handle.toLowerCase() === h);
+      state.focus = p ? p.i : null;
+      if (!p) { hideCard(); render(); return; }
+      render();
+      const r = rendered.find(d => d.p.i === p.i);
+      if (r) showCard(r, true);
+      else $("count").textContent = `@${p.handle} isn't in this view: they ${[M[state.x], M[state.y]].map(m => m.miss).filter(Boolean)[0] || "are missing a value here"}.`;
+    });
+
+    $("tableDetails").addEventListener("toggle", renderTable);
+    new ResizeObserver(() => render(false)).observe(plotEl);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") hideCard(); });
+    document.addEventListener("pointerdown", e => { if (state.pinned != null && !card.contains(e.target) && !plotEl.contains(e.target)) hideCard(); });
+    addEventListener("hashchange", () => { readHash(); render(); });
+
+    initMe();
+    renderTiles();
+    render(false);
+  }
+
+  function setView(id) {
+    state.view = id;
+    const pr = PRESETS.find(p => p.id === id);
+    if (pr.x) { state.x = pr.x; state.y = pr.y; }
+    hideCard(); render(); writeHash();
+  }
+  function readHash() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const v = h.get("view");
+    if (v && PRESETS.some(p => p.id === v)) {
+      state.view = v; const pr = PRESETS.find(p => p.id === v);
+      if (pr.x) { state.x = pr.x; state.y = pr.y; }
+    }
+    if (state.view === "custom") { if (M[h.get("x")]) state.x = h.get("x"); if (M[h.get("y")]) state.y = h.get("y"); }
+    const c = h.get("color"); if (c) state.color = c;
+  }
+  function writeHash() {
+    const h = new URLSearchParams({ view: state.view });
+    if (state.view === "custom") { h.set("x", state.x); h.set("y", state.y); }
+    if (state.color !== "none") h.set("color", state.color);
+    history.replaceState(null, "", "#" + h.toString());
+  }
+
+  // ---------- Summary tiles ----------
+  function renderTiles() {
+    const ones = people.filter(p => p.one).map(p => (p.one.lo + p.one.hi) / 2);
+    const rs = people.filter(p => p.squat).map(p => p.squat / p.weight);
+    const named = people.filter(p => p.handle).length;
+    const tiles = [
+      [String(people.length), "jumpers answered"],
+      [ones.length ? `≈${Math.round(conv("len", d3.median(ones)))} ${unit("len")}` : "–", "median one-foot vertical"],
+      [rs.length ? `${d3.median(rs).toFixed(2)}×` : "–", `median squat ÷ body weight (${rs.length} logged)`],
+      [String(named), "named jumpers to tap"],
+    ];
+    const el = $("tiles"); el.replaceChildren();
+    for (const [v, l] of tiles) {
+      const d = document.createElement("div"); d.className = "tile";
+      const b = document.createElement("b"); b.textContent = v;
+      const s = document.createElement("span"); s.textContent = l;
+      d.append(b, s); el.append(d);
+    }
+  }
+
+  // ---------- Colour ----------
+  function colorFor(p) {
+    if (state.color === "sex") return p.sex === "Male" ? "var(--s1)" : p.sex === "Female" ? "var(--s2)" : "var(--s3)";
+    if (state.color.startsWith("sport:")) return p.sports.includes(state.color.slice(6)) ? "var(--s1)" : "var(--off)";
+    return "var(--s1)";
+  }
+  function renderLegend(shown, meD, ranges) {
+    const el = $("legend"); el.replaceChildren();
+    const item = (cls, color, text) => {
+      const s = document.createElement("span"), i = document.createElement("i");
+      if (cls) i.className = cls; if (color) i.style.background = color;
+      if (cls === "star") i.textContent = "★";
+      s.append(i, document.createTextNode(text)); el.append(s);
+    };
+    if (state.color === "sex") {
+      for (const [sex, c] of [["Male", "var(--s1)"], ["Female", "var(--s2)"], ["Prefer not to say", "var(--s3)"]]) {
+        const n = shown.filter(d => d.p.sex === sex).length; if (n) item("", c, `${sex} (${n})`);
+      }
+    } else if (state.color.startsWith("sport:")) {
+      const sp = state.color.slice(6), n = shown.filter(d => d.p.sports.includes(sp)).length;
+      item("", "var(--s1)", `Played ${sp.toLowerCase()} (${n})`);
+      item("", "var(--off)", `Didn't (${shown.length - n})`);
+    }
+    item("ring", "", "Named jumper");
+    if (ranges) item("bar", "", "Line = the range they picked");
+    if (meD) item("star", "", "You");
+  }
+
+  // ---------- Chart ----------
+  function render(animate = true) {
+    if (!DATA) return;
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === state.view));
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.units === state.units));
+    $("custom").hidden = state.view !== "custom";
+    $("xSel").value = state.x; $("ySel").value = state.y;
+
+    const mx = M[state.x], my = M[state.y];
+    const lower = s => /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; // keeps "BMI"
+    $("chart-title").textContent = `${my.label} vs ${lower(mx.label)}`;
+    $("chart-sub").textContent = (SUBS[state.view] ? SUBS[state.view] + " " : "") + "Ringed dots are named jumpers. Hover or tap a dot for details.";
+
+    // who can be plotted in this view
+    const pool = state.namedOnly ? people.filter(p => p.handle) : people;
+    // Lift views keep jumpers with no lift logged: they go in their own column on the left.
+    const useLane = !!mx.lift && !my.lift;
+    const shown = [], lane = [], missing = new Map();
+    const note = msg => missing.set(msg, (missing.get(msg) || 0) + 1);
+    const why = (key, p) => key === "one" && p.oneNoIdea ? "answered “No idea” for one-foot vertical" : (M[key].miss || "missing a value");
+    for (const p of pool) {
+      const xv = val(state.x, p, p.i), yv = val(state.y, p, p.i);
+      if (yv == null) { note(why(state.y, p)); if (xv == null && !useLane) note(why(state.x, p)); continue; }
+      if (xv == null) { if (useLane) lane.push({ p, x: null, y: conv(my.kind, yv), lane: true }); else note(why(state.x, p)); continue; }
+      shown.push({ p, x: conv(mx.kind, xv), y: conv(my.kind, yv) });
+    }
+    const all = shown.concat(lane);
+
+    // "You" from the Add yourself form: exact values, no jitter, drawn as a star
+    let meD = null, meNote = "";
+    if (me) {
+      const xv = val(state.x, me, -1), yv = val(state.y, me, -1);
+      if (yv != null && (xv != null || useLane)) meD = { x: xv == null ? null : conv(mx.kind, xv), y: conv(my.kind, yv), lane: xv == null };
+      else meNote = `Add your ${lower((yv == null ? my : mx).label)} to see your star in this view.`;
+    }
+    rendered = all;
+    const who = `${state.namedOnly ? "named " : ""}jumpers`;
+    const bits = useLane
+      ? [`${shown.length} of ${pool.length} ${who} logged a ${mx.lift}`, `${lane.length} didn't (left column)`]
+      : [`Showing ${shown.length} of ${pool.length} ${who}`];
+    for (const [msg, n] of missing) bits.push(`${n} ${msg}`);
+    $("count").textContent = bits.join(" · ") + ".";
+    if (useLane && lane.length) $("chart-sub").textContent += ` Jumpers with no ${mx.lift} logged are in the left column.`;
+
+    // Median comparison: lifters vs the left column (band midpoints, not the jittered positions)
+    const mid = p => { if (my.band) { const b = my.band(p); return conv("len", (b.lo + b.hi) / 2); } return conv(my.kind, my.calc(p, p.i)); };
+    const fmtMed = v => my.kind === "ratio" ? v.toFixed(2) + "×" : my.kind === "plain" ? v.toFixed(1) : `${my.band ? "≈" : ""}${Math.round(v)} ${unit(my.kind)}`;
+    const cmp = $("compare");
+    cmp.hidden = !(useLane && shown.length >= 3 && lane.length >= 3);
+    if (!cmp.hidden) {
+      cmp.textContent = `Median ${lower(my.label)}: ${fmtMed(d3.median(shown, d => mid(d.p)))} with a ${mx.lift} logged (${shown.length}) · ${fmtMed(d3.median(lane, d => mid(d.p)))} without (${lane.length}).`;
+    }
+    renderLegend(all, meD, !!(mx.band || my.band));
+
+    // layout
+    const W = Math.max(300, plotEl.clientWidth);
+    const small = W < 520;
+    const H = Math.round(small ? Math.min(460, W * 1.15) : Math.min(560, Math.max(340, W * 0.62)));
+    // top margin leaves room for the y-axis title, which sits above the plot so it never hits the ticks
+    const m = { top: 28, right: 14, bottom: 46, left: small ? 46 : 58 };
+    const laneW = useLane && (lane.length || meD?.lane) ? (small ? 64 : 112) : 0;
+    const plotLeft = m.left + (laneW ? laneW + 14 : 0);
+    svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
+    $("empty").hidden = all.length >= 2;
+
+    const ext = (arr, acc) => {
+      const e = d3.extent(arr, acc);
+      if (e[0] == null) return [0, 1];
+      const pad = (e[1] - e[0]) * 0.06 || 1;
+      return [e[0] - pad, e[1] + pad];
+    };
+    const x = d3.scaleLinear().domain(ext(meD && !meD.lane ? shown.concat([meD]) : shown, d => d.x)).nice().range([plotLeft, W - m.right]);
+    const y = d3.scaleLinear().domain(ext(meD ? all.concat([meD]) : all, d => d.y)).nice().range([H - m.bottom, m.top]);
+    scales = { x, y };
+    const r = small ? 5 : 5.5;
+    for (const d of all) {
+      d.cy = y(d.y);
+      d.cx = d.lane ? m.left + laneW / 2 + (rand01(hash("lane:" + d.p.i)) - 0.5) * (laneW - 22) : x(d.x);
+    }
+    // Dots that would sit on top of each other (e.g. identical answers) fan out sideways,
+    // alternating right/left, so every jumper stays visible and tappable. Heights never move.
+    const placed = [], gap = r * 2.2;
+    for (const d of all.slice().sort((a, b) => a.cy - b.cy || a.cx - b.cx || a.p.i - b.p.i)) {
+      const cx0 = d.cx;
+      for (let k = 1; k <= 12 && placed.some(q => Math.abs(q.cx - d.cx) < gap && Math.abs(q.cy - d.cy) < gap); k++) {
+        d.cx = cx0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * gap;
+      }
+      placed.push(d);
+    }
+    // Range bars: what each jumper actually answered (a 5 cm / 2 in range), drawn through their dot.
+    // They move with the dot's sideways nudge so they stay centred on it.
+    for (const d of all) {
+      const segs = [];
+      const yb = my.band && my.band(d.p), xb = mx.band && !d.lane && mx.band(d.p);
+      if (yb) segs.push([d.cx, y(conv("len", yb.lo)), d.cx, y(conv("len", yb.hi))]);
+      if (xb) { const dx = d.cx - x(d.x); segs.push([x(conv("len", xb.lo)) + dx, d.cy, x(conv("len", xb.hi)) + dx, d.cy]); }
+      d.segs = segs;
+      d.bar = segs.map(([x1, y1, x2, y2]) => `M${x1},${y1}L${x2},${y2}`).join("");
+      d.barOpen = !!((yb && yb.open) || (xb && xb.open));
+    }
+
+    const t = svg.transition().duration(animate && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 450 : 0);
+
+    let gx = svg.select("g.x"); if (gx.empty()) gx = svg.append("g").attr("class", "x");
+    let gy = svg.select("g.y"); if (gy.empty()) gy = svg.append("g").attr("class", "y");
+    gx.attr("transform", `translate(0,${H - m.bottom})`).transition(t)
+      .call(d3.axisBottom(x).ticks(small ? 4 : 8).tickSize(-(H - m.top - m.bottom)).tickPadding(8).tickFormat(tickFmt(mx.kind)));
+    gy.attr("transform", `translate(${m.left},0)`).transition(t)
+      .call(d3.axisLeft(y).ticks(small ? 5 : 7).tickSize(-(W - m.left - m.right)).tickPadding(8).tickFormat(tickFmt(my.kind)));
+    svg.selectAll("g.x .domain, g.y .domain").remove();
+
+    let tx = svg.select("text.axis-title.xt"); if (tx.empty()) tx = svg.append("text").attr("class", "axis-title xt").attr("text-anchor", "end");
+    tx.attr("x", W - m.right).attr("y", H - 6).text(axisLabel(state.x));
+    let ty = svg.select("text.axis-title.yt"); if (ty.empty()) ty = svg.append("text").attr("class", "axis-title yt");
+    ty.attr("x", 0).attr("y", 14).attr("text-anchor", "start").text("↑ " + axisLabel(state.y));
+
+    let gr = svg.select("g.ref"); if (gr.empty()) gr = svg.insert("g", "g.dots").attr("class", "ref");
+    gr.selectAll("*").remove();
+
+    // The "no lift logged" column: a soft band with its own label under the axis
+    if (laneW) {
+      gr.append("rect").attr("x", m.left).attr("y", m.top).attr("width", laneW).attr("height", H - m.top - m.bottom)
+        .attr("rx", 8).attr("fill", "var(--grid)").attr("opacity", 0.45);
+      const short = mx.lift.replace("back ", "").replace("power ", "");
+      const lbl = gr.append("text").attr("text-anchor", "middle").attr("fill", "var(--ink-2)")
+        .attr("font-size", small ? 11 : 12).attr("font-weight", 600);
+      // phones: the subtitle names the lift, so the narrow column just says "None"
+      lbl.append("tspan").attr("x", m.left + laneW / 2).attr("y", H - m.bottom + 17).text(small ? "None" : "No " + short);
+      if (!small) lbl.append("tspan").attr("x", m.left + laneW / 2).attr("dy", "1.15em").text("logged");
+    }
+
+    // One-foot vs two-foot: a "same height" diagonal shows who is one-foot dominant at a glance
+    const verts = new Set([state.x, state.y]);
+    if (verts.has("one") && verts.has("two") && state.x !== state.y && shown.length >= 2) {
+      const lo = Math.max(x.domain()[0], y.domain()[0]), hi = Math.min(x.domain()[1], y.domain()[1]);
+      if (hi > lo) {
+        gr.append("line").attr("x1", x(lo)).attr("y1", y(lo)).attr("x2", x(hi)).attr("y2", y(hi))
+          .attr("stroke", "var(--muted)").attr("stroke-width", 1.5).attr("stroke-dasharray", "5 5");
+        const above = state.y === "one" ? "Higher off one foot ↖" : "Higher off two feet ↖";
+        gr.append("text").attr("x", x(lo) + 8).attr("y", y(hi) + 4).attr("dy", "1em")
+          .attr("fill", "var(--ink-2)").attr("font-size", 12).attr("font-weight", 600).text(above);
+        gr.append("text").attr("x", x(hi) - 8).attr("y", y(lo) - 8).attr("text-anchor", "end")
+          .attr("fill", "var(--muted)").attr("font-size", 12).text("Dashed line = same height");
+      }
+    }
+
+    let gb = svg.select("g.bars"); if (gb.empty()) gb = svg.insert("g", "g.dots").attr("class", "bars");
+    gb.selectAll("path")
+      .data(all.filter(d => d.bar), d => d.p.i)
+      .join(
+        enter => enter.append("path").attr("d", d => d.bar).style("opacity", 0),
+        update => update,
+        exit => exit.transition(t).style("opacity", 0).remove()
+      )
+      .attr("class", d => "bar" + (d.barOpen ? " open" : "") + (d.p.i === state.focus ? " hot" : "") + (state.focus != null && d.p.i !== state.focus ? " dim" : ""))
+      .style("stroke", d => colorFor(d.p))
+      .transition(t).style("opacity", null).attr("d", d => d.bar);
+
+    let gd = svg.select("g.dots"); if (gd.empty()) gd = svg.append("g").attr("class", "dots");
+    // named dots and the focused dot draw last so they sit on top
+    const order = all.slice().sort((a, b) => (!!a.p.handle - !!b.p.handle) || ((a.p.i === state.focus) - (b.p.i === state.focus)));
+    gd.selectAll("circle")
+      .data(order, d => d.p.i)
+      .join(
+        enter => enter.append("circle").attr("class", "dot").attr("r", 0).attr("cx", d => d.cx).attr("cy", d => d.cy),
+        update => update,
+        exit => exit.transition(t).attr("r", 0).remove()
+      )
+      .attr("class", d => "dot" + (d.p.handle ? " named" : "") + (d.p.i === state.focus ? " hot" : "") + (state.focus != null && d.p.i !== state.focus ? " dim" : ""))
+      .style("fill", d => colorFor(d.p))
+      .order()
+      .transition(t)
+      .attr("cx", d => d.cx).attr("cy", d => d.cy)
+      .attr("r", d => d.p.i === state.focus ? r + 2.5 : d.p.handle ? r + 0.5 : r);
+
+    let gm = svg.select("g.me"); if (gm.empty()) gm = svg.append("g").attr("class", "me");
+    gm.selectAll("*").remove();
+    if (meD) {
+      meD.cy = y(meD.y);
+      meD.cx = meD.lane ? m.left + laneW / 2 : x(meD.x);
+      gm.append("path").attr("class", "me-star").attr("d", d3.symbol(d3.symbolStar, small ? 220 : 300)())
+        .attr("transform", `translate(${meD.cx},${meD.cy})`);
+      const right = meD.cx < W - 60;
+      gm.append("text").attr("class", "me-label").attr("x", meD.cx + (right ? 13 : -13)).attr("y", meD.cy + 4)
+        .attr("text-anchor", right ? "start" : "end").text("You");
+    }
+    layout = { W, H, m, laneW, x, y, mx, my, me: meD };
+    renderMe(meNote);
+
+    // nearest-dot hit testing (much easier than aiming at an 11px circle, especially on a phone)
+    delaunay = d3.Delaunay.from(all, d => d.cx, d => d.cy);
+
+    if (state.pinned != null) {
+      const d = all.find(s => s.p.i === state.pinned);
+      d ? showCard(d, true) : hideCard();
+    }
+    if ($("tableDetails").open) renderTable();
+  }
+
+  function nearest(evt, radius) {
+    if (!delaunay || !rendered.length) return null;
+    const rect = svg.node().getBoundingClientRect();
+    const vb = svg.node().viewBox.baseVal, k = vb.width / rect.width;
+    const px = (evt.clientX - rect.left) * k, py = (evt.clientY - rect.top) * k;
+    const idx = delaunay.find(px, py);
+    const d = rendered[idx];
+    if (!d) return null;
+    return Math.hypot(d.cx - px, d.cy - py) <= radius * k ? d : null;
+  }
+
+  svg.on("pointermove", e => {
+    if (e.pointerType !== "mouse" || state.pinned != null) return;
+    const d = nearest(e, 24);
+    svg.style("cursor", d ? (d.p.handle && !DATA.sample ? "pointer" : "default") : null);
+    d ? showCard(d, false) : hideCard();
+  });
+  svg.on("pointerleave", e => { if (e.pointerType === "mouse" && state.pinned == null) hideCard(); });
+  svg.on("click", e => {
+    const d = nearest(e, e.pointerType === "mouse" ? 24 : 34);
+    if (!d) { hideCard(); return; }
+    // Desktop: clicking a named dot goes straight to their Instagram.
+    if (e.pointerType === "mouse" && d.p.handle && !DATA.sample) { window.open(igUrl(d.p.handle), "_blank", "noopener"); return; }
+    showCard(d, true);
+  });
+
+  const igUrl = h => `https://www.instagram.com/${encodeURIComponent(h)}/`;
+
+  // ---------- Jumper card ----------
+  function showCard(d, pin) {
+    const p = d.p;
+    if (pin) state.pinned = p.i;
+    card.replaceChildren();
+
+    const who = document.createElement("div"); who.className = "who";
+    const name = document.createElement("span"); name.textContent = p.handle ? "@" + p.handle : "Anonymous jumper";
+    who.append(name);
+    if (pin) {
+      const x = document.createElement("button"); x.className = "close"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.textContent = "×";
+      x.addEventListener("click", ev => { ev.stopPropagation(); hideCard(); });
+      who.append(x);
+    }
+    const meta = document.createElement("div"); meta.className = "meta";
+    const sports = p.sports.length ? p.sports.join(", ") : "No sports listed";
+    meta.textContent = `${p.sex === "Prefer not to say" ? "Sex not given" : p.sex} · ${sports}`;
+
+    const dl = document.createElement("dl");
+    const row = (k, v) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v ?? "not logged"; if (v == null) dd.className = "none";
+      dl.append(dt, dd);
+    };
+    row("One-foot vert", p.oneNoIdea ? "no idea" : fmtBand(p.one));
+    row("Two-foot vert", fmtBand(p.two));
+    row("Height", fmtHeight(p.height));
+    row("Body weight", fmtNum("mass", p.weight));
+    const lift = v => v == null ? null : `${fmtNum("mass", v)} · ${(v / p.weight).toFixed(2)}×`;
+    row("Back squat", lift(p.squat));
+    row("Power clean", lift(p.clean));
+    row("Hang clean", lift(p.hang));
+    card.append(who, meta, dl);
+
+    if (p.handle) {
+      const a = document.createElement("a"); a.className = "ig"; a.target = "_blank"; a.rel = "noopener";
+      if (DATA.sample) { a.setAttribute("aria-disabled", "true"); a.textContent = "Instagram link (sample data)"; }
+      else { a.href = igUrl(p.handle); a.textContent = `Open @${p.handle} on Instagram ↗`; }
+      card.append(a);
+      if (!pin && !DATA.sample) { const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click the dot to open"; card.append(h); }
+    }
+
+    card.hidden = false;
+    const sheet = matchMedia("(max-width: 640px), (pointer: coarse)").matches && pin;
+    card.classList.toggle("sheet", sheet);
+    if (!sheet) {
+      const cx = d.cx * plotEl.clientWidth / svg.node().viewBox.baseVal.width;
+      const cy = d.cy * plotEl.clientWidth / svg.node().viewBox.baseVal.width;
+      const w = card.offsetWidth, h = card.offsetHeight, PW = plotEl.clientWidth, PH = plotEl.clientHeight;
+      let left = cx + 16; if (left + w > PW) left = cx - w - 16; left = Math.max(0, left);
+      let top = cy - h / 2; top = Math.max(0, Math.min(PH - h, top));
+      card.style.left = left + "px"; card.style.top = top + "px";
+    } else { card.style.left = card.style.top = ""; }
+
+    svg.selectAll("circle.dot, path.bar").classed("hot", c => c.p.i === p.i || c.p.i === state.focus);
+  }
+  function hideCard() {
+    state.pinned = null; card.hidden = true;
+    svg.selectAll("circle.dot, path.bar").classed("hot", c => c.p.i === state.focus);
+  }
+
+  // ---------- Table view ----------
+  function renderTable() {
+    if (!$("tableDetails").open) return;
+    const tb = $("table"); tb.replaceChildren();
+    const head = tb.createTHead().insertRow();
+    for (const h of ["Jumper", "Sex", axisLabel(state.x), axisLabel(state.y)]) { const th = document.createElement("th"); th.textContent = h; head.append(th); }
+    const body = tb.createTBody();
+    const cell = (key, p) => {
+      const m = M[key];
+      if (m.band) return fmtBand(m.band(p));
+      if (key === "height") return fmtHeight(p.height);
+      if (key === "diff") return `≈${Math.round(conv("len", val("diff", p, p.i)))} ${unit("len")}`;
+      return fmtNum(m.kind, m.calc(p, p.i));
+    };
+    rendered.slice().sort((a, b) => b.y - a.y).forEach(d => {
+      const tr = body.insertRow();
+      for (const v of [d.p.handle ? "@" + d.p.handle : "Anonymous", d.p.sex, cell(state.x, d.p), cell(state.y, d.p)]) tr.insertCell().textContent = v ?? "not logged";
+    });
+  }
+  // =====================================================================
+  // "Add yourself": the viewer's own numbers, kept only in this browser
+  // =====================================================================
+  const OWNER_HANDLE = ""; // your Instagram handle without @, e.g. "yourname". Shown on story images.
+  const ME_FIELDS = [
+    { k: "sex",    label: "Sex", select: ["", "Male", "Female"] },
+    { k: "height", label: "Height", kind: "len", req: true, min: 120, max: 240 },
+    { k: "weight", label: "Body weight", kind: "mass", req: true, min: 35, max: 250 },
+    { k: "one",    label: "One-foot vertical, run-up", kind: "len", req: true, min: 5, max: 160 },
+    { k: "two",    label: "Two-foot vertical, run-up", kind: "len", min: 5, max: 160 },
+    { k: "squat",  label: "Back squat, 1 rep", kind: "mass", min: 10, max: 450 },
+    { k: "clean",  label: "Power clean, 1 rep", kind: "mass", min: 10, max: 300 },
+    { k: "hang",   label: "Hang power clean, 1 rep", kind: "mass", min: 10, max: 300 },
+  ];
+
+  function mePerson(raw) {
+    const band = v => v == null ? null : { lo: v, hi: v, label: "", exact: true };
+    return {
+      i: -1, raw, sex: raw.sex || "Prefer not to say", sports: [], oneNoIdea: false,
+      height: raw.height, weight: raw.weight, one: band(raw.one), two: band(raw.two),
+      squat: raw.squat ?? null, clean: raw.clean ?? null, hang: raw.hang ?? null,
+    };
+  }
+
+  function initMe() {
+    try {
+      const raw = JSON.parse(store.get("me") || "null");
+      if (raw && raw.one && raw.height && raw.weight) me = mePerson(raw);
+    } catch { me = null; }
+    updateMeButton();
+
+    $("meBtn").addEventListener("click", () => {
+      buildMeForm();
+      $("meErr").hidden = true;
+      $("meRemove").hidden = !me;
+      $("meDlg").showModal();
+    });
+    $("meCancel").addEventListener("click", () => $("meDlg").close());
+    $("meRemove").addEventListener("click", () => { setMe(null); $("meDlg").close(); });
+    $("meForm").addEventListener("submit", onMeSubmit);
+
+    $("storyBtn").addEventListener("click", makeStory);
+    $("storyClose").addEventListener("click", () => $("storyDlg").close());
+    $("storyShare").addEventListener("click", async () => {
+      try { await navigator.share({ files: [storyFile], title: "One-foot jumper survey" }); } catch { /* cancelled */ }
+    });
+    // tapping the dimmed backdrop closes either dialog
+    for (const id of ["meDlg", "storyDlg"]) $(id).addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  }
+
+  function updateMeButton() {
+    $("meBtn").textContent = me ? "★ Edit your numbers" : "★ Add yourself";
+    $("youHint").textContent = me ? "Your star is on every view. Only you can see it." : "See where you'd land. Your numbers stay on your device.";
+  }
+
+  function setMe(raw) {
+    me = raw ? mePerson(raw) : null;
+    store.set("me", raw ? JSON.stringify(raw) : "");
+    updateMeButton();
+    render();
+    if (raw) $("plot").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  function numInput(name, value, min, max, req, placeholder) {
+    const i = document.createElement("input");
+    Object.assign(i, { type: "number", name, step: "any", min, max, required: !!req, placeholder });
+    i.inputMode = "decimal";
+    if (value !== "" && value != null) i.value = value;
+    return i;
+  }
+
+  function buildMeForm() {
+    const box = $("meFields"); box.replaceChildren();
+    for (const f of ME_FIELDS) {
+      const lab = document.createElement("label"), span = document.createElement("span");
+      span.textContent = f.label + (f.kind ? ` (${unit(f.kind)})` : "") + (f.req ? " *" : "");
+      lab.append(span);
+      if (f.select) {
+        const sel = document.createElement("select"); sel.name = f.k;
+        for (const v of f.select) { const o = document.createElement("option"); o.value = v; o.textContent = v || "Rather not say"; sel.append(o); }
+        sel.value = me?.raw.sex || "";
+        lab.append(sel);
+      } else if (f.k === "height" && imp()) {
+        span.textContent = "Height (ft, in) *";
+        const total = me ? Math.round(me.height / CM_PER_IN) : null;
+        const row = document.createElement("div"); row.className = "ftin";
+        row.append(numInput("heightFt", total != null ? Math.floor(total / 12) : "", 4, 7, true, "ft"),
+                   numInput("heightIn", total != null ? total % 12 : "", 0, 11.9, false, "in"));
+        lab.append(row);
+      } else {
+        const v = me && me.raw[f.k] != null ? +conv(f.kind, me.raw[f.k]).toFixed(1) : "";
+        lab.append(numInput(f.k, v, Math.floor(conv(f.kind, f.min)), Math.ceil(conv(f.kind, f.max)), f.req, unit(f.kind)));
+      }
+      box.append(lab);
+    }
+  }
+
+  function onMeSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.checkValidity()) {
+      $("meErr").hidden = false;
+      $("meErr").textContent = "Please check the highlighted fields (numbers only, within a realistic range).";
+      form.reportValidity();
+      return;
+    }
+    const fd = new FormData(form);
+    const num = k => { const v = fd.get(k); return v === null || v === "" ? null : +v; };
+    const raw = { sex: fd.get("sex") || "" };
+    for (const f of ME_FIELDS) {
+      if (f.select) continue;
+      if (f.k === "height" && imp()) { raw.height = (num("heightFt") * 12 + (num("heightIn") || 0)) * CM_PER_IN; continue; }
+      const v = num(f.k);
+      raw[f.k] = v == null ? null : f.kind === "len" ? (imp() ? v * CM_PER_IN : v) : (imp() ? v / KG_TO_LB : v);
+    }
+    setMe(raw);
+    $("meDlg").close();
+  }
+
+  // ---------- Where you stand ----------
+  const mid = b => (b.lo + b.hi) / 2;
+  function pctBelow(arr, v) {
+    if (!arr.length) return null;
+    let below = 0; for (const a of arr) below += a < v ? 1 : a === v ? 0.5 : 0;
+    return Math.round(100 * below / arr.length);
+  }
+  function meStats() {
+    const s = {}, ones = people.filter(p => p.one);
+    s.n = ones.length;
+    s.onePct = pctBelow(ones.map(p => mid(p.one)), me.one.lo);
+    if (me.sex === "Male" || me.sex === "Female") {
+      const g = ones.filter(p => p.sex === me.sex);
+      if (g.length >= 10) { s.sexPct = pctBelow(g.map(p => mid(p.one)), me.one.lo); s.sexWord = me.sex === "Male" ? "men" : "women"; }
+    }
+    s.lifts = [];
+    for (const [k, name] of [["squat", "Back squat"], ["clean", "Power clean"], ["hang", "Hang power clean"]]) {
+      if (me[k] == null) continue;
+      const arr = people.filter(p => p[k]).map(p => p[k] / p.weight), rel = me[k] / me.weight;
+      s.lifts.push({ k, name, rel, pct: pctBelow(arr, rel), n: arr.length });
+    }
+    if (me.squat != null) {
+      const rel = me.squat / me.weight;
+      for (const w of [0.15, 0.25]) {
+        const g = people.filter(p => p.squat && p.one && Math.abs(p.squat / p.weight - rel) <= w);
+        if (g.length >= 5) { s.similar = { lo: Math.max(0, rel - w), hi: rel + w, n: g.length, med: d3.median(g, p => mid(p.one)) }; break; }
+      }
+    }
+    if (me.two) {
+      s.gap = me.one.lo - me.two.lo;
+      const both = people.filter(p => p.one && p.two);
+      if (both.length >= 5) s.oneDomPct = Math.round(100 * both.filter(p => mid(p.one) > mid(p.two)).length / both.length);
+    }
+    return s;
+  }
+
+  function renderMe(note) {
+    const box = $("mestats");
+    if (!me) { box.hidden = true; return; }
+    box.hidden = false; box.replaceChildren();
+    const h = document.createElement("h3"); h.textContent = "★ Where you stand";
+    const ul = document.createElement("ul");
+    box.append(h, ul);
+    const B = t => ({ b: t });
+    const line = (...parts) => {
+      const li = document.createElement("li");
+      for (const p of parts.flat()) {
+        if (p && typeof p === "object") { const b = document.createElement("b"); b.textContent = p.b; li.append(b); }
+        else if (p) li.append(p);
+      }
+      ul.append(li);
+    };
+    const L = v => `${Math.round(conv("len", Math.abs(v)))} ${unit("len")}`;
+    const s = meStats();
+    line(`Your one-foot vertical (${L(me.one.lo)}) is higher than `, B(`${s.onePct}%`), ` of ${s.n} jumpers`,
+      s.sexPct != null ? [" and ", B(`${s.sexPct}%`), ` of ${s.sexWord}`] : [], ".");
+    for (const l of s.lifts) line(`${l.name}: `, B(`${l.rel.toFixed(2)}× body weight`), ", higher than ", B(`${l.pct}%`), ` of the ${l.n} who logged one.`);
+    if (s.similar) {
+      const d = me.one.lo - s.similar.med, close = Math.abs(conv("len", d)) < 1;
+      line(`Jumpers with a similar squat (${s.similar.lo.toFixed(1)}–${s.similar.hi.toFixed(1)}×, ${s.similar.n} of them) have a median one-foot vertical of `,
+        B(`≈${L(s.similar.med)}`), close ? ". You're right on it." : [". You're ", B(`≈${L(d)} ${d > 0 ? "above" : "below"}`), " that."]);
+    }
+    if (s.gap != null) {
+      const close = Math.abs(conv("len", s.gap)) < 1;
+      line(close ? "You jump about the same off one foot and two" : ["You jump ", B(`${L(s.gap)} higher off ${s.gap > 0 ? "one foot" : "two feet"}`)],
+        s.oneDomPct != null ? `. ${s.oneDomPct}% of jumpers who logged both jump higher off one foot.` : ".");
+    }
+    if (note) line(note);
+  }
+
+  // ---------- Story image (1080 × 1920) ----------
+  const DARK = { "var(--s1)": "#3987e5", "var(--s2)": "#d95926", "var(--s3)": "#199e70", "var(--off)": "#4a4a47" };
+  const pageUrl = () => (location.origin + location.pathname).replace(/index\.html$/, "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+  async function makeStory() {
+    if (!layout) return;
+    const canvas = drawStory();
+    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+    if (storyUrl) URL.revokeObjectURL(storyUrl);
+    storyUrl = URL.createObjectURL(blob);
+    storyFile = new File([blob], "one-foot-survey-story.png", { type: "image/png" });
+    $("storyImg").src = storyUrl;
+    $("storyDownload").href = storyUrl;
+    $("storyShare").hidden = !(navigator.canShare && navigator.canShare({ files: [storyFile] }));
+    $("storyDlg").showModal();
+  }
+
+  function drawStory() {
+    const CW = 1080, CH = 1920, PAD = 80;
+    const c = document.createElement("canvas"); c.width = CW; c.height = CH;
+    const g = c.getContext("2d");
+    const F = (w, px) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    const text = (t, x, y, font, color, align = "left") => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y); };
+    const fit = (t, w, px, minPx, weight) => { let s = px; g.font = F(weight, s); while (s > minPx && g.measureText(t).width > w) g.font = F(weight, --s); return s; };
+    const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+    const INK = "#f0efec", INK2 = "#c3c2b7", MUTED = "#898781", BLUE = "#6da7ec", CARD = "#1a1a19";
+
+    const bg = g.createLinearGradient(0, 0, 0, CH);
+    bg.addColorStop(0, "#14284a"); bg.addColorStop(0.55, "#0d0d0d");
+    g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
+
+    // top of the frame is covered by Instagram's progress bar, so start lower
+    let y = 250;
+    text("ONE-FOOT JUMPER SURVEY", PAD, y, F(700, 34), BLUE);
+    if (DATA.sample) text("SAMPLE DATA", CW - PAD, y, F(700, 30), "#f5d58a", "right");
+    y += 100;
+    text("How strong are", PAD, y, F(800, 88), INK); y += 98;
+    text("one-foot jumpers?", PAD, y, F(800, 88), INK); y += 70;
+
+    const lenU = v => `${Math.round(conv("len", v))} ${unit("len")}`;
+    if (me) {
+      const s = meStats();
+      y += 30; text("My one-foot vertical beats", PAD, y, F(600, 46), INK2);
+      y += 215; text(`${s.onePct}%`, PAD - 8, y, F(850, 230), INK);
+      y += 70; text(`of ${s.n} one-foot jumpers in the survey`, PAD, y, F(600, 46), INK2);
+      const sq = s.lifts.find(l => l.k === "squat");
+      y += 66; text(sq ? `Squat ${sq.rel.toFixed(2)}× body weight · higher than ${sq.pct}%` : `One-foot vertical: ${lenU(me.one.lo)}`, PAD, y, F(650, 38), BLUE);
+    } else {
+      const ones = people.filter(p => p.one).map(p => mid(p.one));
+      y += 30; text("Median one-foot vertical", PAD, y, F(600, 46), INK2);
+      y += 215; text(`≈${lenU(d3.median(ones))}`, PAD - 8, y, F(850, 210), INK);
+      y += 70; text(`across ${people.length} jumpers`, PAD, y, F(600, 46), INK2);
+      y += 66; text("Where do you land? Add yourself on the page.", PAD, y, F(650, 38), BLUE);
+    }
+
+    // chart panel: the current view, redrawn crisp at story size
+    const L = layout, P = { x: 56, y: 990, w: CW - 112, h: 600 };
+    box(P.x, P.y, P.w, P.h, 36); g.fillStyle = CARD; g.fill();
+    const title = $("chart-title").textContent;
+    const tpx = fit(title, P.w - 80, 36, 26, 700);
+    text(title, P.x + 40, P.y + 64, F(700, tpx), INK);
+    text("↑ " + axisLabel(state.y), P.x + 40, P.y + 108, F(600, 26), INK2);
+
+    const pl = P.x + 110, pr = P.x + P.w - 40, pt = P.y + 140, pb = P.y + P.h - 96;
+    const X = sx => pl + (sx - L.m.left) / (L.W - L.m.left - L.m.right) * (pr - pl);
+    const Y = sy => pt + (sy - L.m.top) / (L.H - L.m.top - L.m.bottom) * (pb - pt);
+
+    if (L.laneW) {
+      const lx0 = X(L.m.left), lx1 = X(L.m.left + L.laneW);
+      box(lx0, pt - 10, lx1 - lx0, pb - pt + 20, 16); g.fillStyle = "rgba(255,255,255,0.06)"; g.fill();
+      const short = L.mx.lift.replace("back ", "").replace("power ", "");
+      text("No " + short, (lx0 + lx1) / 2, pb + 44, F(600, 24), INK2, "center");
+      text("logged", (lx0 + lx1) / 2, pb + 72, F(600, 24), INK2, "center");
+    }
+    g.lineWidth = 2; g.strokeStyle = "#2c2c2a";
+    for (const t of L.y.ticks(6)) {
+      const yy = Y(L.y(t)); if (yy < pt - 2 || yy > pb + 2) continue;
+      g.beginPath(); g.moveTo(pl, yy); g.lineTo(pr, yy); g.stroke();
+      text(tickFmt(L.my.kind)(t), pl - 16, yy + 9, F(500, 24), MUTED, "right");
+    }
+    const xLo = L.laneW ? X(L.m.left + L.laneW + 14) : pl;
+    for (const t of L.x.ticks(5)) {
+      const xx = X(L.x(t)); if (xx < xLo - 2 || xx > pr + 2) continue;
+      g.beginPath(); g.moveTo(xx, pt); g.lineTo(xx, pb); g.stroke();
+      text(tickFmt(L.mx.kind)(t), xx, pb + 44, F(500, 24), MUTED, "center");
+    }
+    text(axisLabel(state.x), pr, pb + 82, F(600, 26), INK2, "right");
+
+    const order = rendered.slice().sort((a, b) => !!a.p.handle - !!b.p.handle);
+    // range bars first, faint, so the dots sit on top
+    g.save(); g.globalAlpha = 0.4; g.lineWidth = 4; g.lineCap = "round";
+    for (const d of order) for (const [x1, y1, x2, y2] of d.segs || []) {
+      g.strokeStyle = DARK[colorFor(d.p)] || DARK["var(--s1)"];
+      g.setLineDash(d.barOpen ? [4, 10] : []);
+      g.beginPath(); g.moveTo(X(x1), Y(y1)); g.lineTo(X(x2), Y(y2)); g.stroke();
+    }
+    g.restore();
+    for (const d of order) {
+      g.beginPath(); g.arc(X(d.cx), Y(d.cy), 11, 0, Math.PI * 2);
+      g.fillStyle = DARK[colorFor(d.p)] || DARK["var(--s1)"]; g.fill();
+      g.lineWidth = d.p.handle ? 4 : 3; g.strokeStyle = d.p.handle ? INK : CARD; g.stroke();
+    }
+    if (L.me) {
+      const sx = X(L.me.cx), sy = Y(L.me.cy);
+      g.save(); g.translate(sx, sy); g.beginPath(); d3.symbol(d3.symbolStar, 1500).context(g)();
+      g.fillStyle = "#fab219"; g.fill(); g.lineWidth = 4; g.strokeStyle = CARD; g.stroke(); g.restore();
+      const right = sx < pr - 90;
+      g.font = F(800, 32); g.textAlign = right ? "left" : "right"; g.lineWidth = 8; g.lineJoin = "round"; g.strokeStyle = CARD;
+      g.strokeText("Me", sx + (right ? 30 : -30), sy + 11); g.fillStyle = INK; g.fillText("Me", sx + (right ? 30 : -30), sy + 11);
+    }
+
+    // footer, kept above Instagram's reply bar
+    text("Where do you land? Add yourself:", PAD, 1670, F(600, 36), INK2);
+    const upx = fit(pageUrl(), CW - PAD * 2, 46, 30, 800);
+    text(pageUrl(), PAD, 1726, F(800, upx), BLUE);
+    if (OWNER_HANDLE) text(`Survey by @${OWNER_HANDLE}`, PAD, 1776, F(600, 32), MUTED);
+    return c;
+  }
+
+})();
+</script>
+</body>
+</html>

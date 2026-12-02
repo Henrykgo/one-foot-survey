@@ -1,0 +1,8 @@
+# Raw survey exports contain Instagram handles next to everyone's numbers.
+# Only the cleaned docs/data.json (built by scripts/build_data.py) is public.
+data/*.csv
+!data/responses-sample.csv
+.DS_Store
+__pycache__/
+# Local Claude Code settings
+.claude/
