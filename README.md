@@ -1,5 +1,7 @@
 # One-foot jumper survey: results page
 
+**Live:** https://henrykgo.github.io/one-foot-survey/
+
 An interactive scatter page of the survey results. Each jumper is a dot, and the
 ones who ticked "OK to feature my numbers by name" link to their Instagram.
 
