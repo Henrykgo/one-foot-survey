@@ -6,3 +6,6 @@ data/*.csv
 __pycache__/
 # Local Claude Code settings
 .claude/
+
+# Drop folder for new survey exports (raw, contains handles)
+new-csv/

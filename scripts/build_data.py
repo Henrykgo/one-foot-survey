@@ -8,14 +8,14 @@ Turns the Google Forms responses CSV into docs/data.json for the scatter page.
 Privacy rules (the page is public):
   * An Instagram handle is kept ONLY if "OK to feature my numbers by name" was ticked.
   * Timestamps, free-text answers and "OK to contact me" are never written out.
-  * Rows are shuffled so their order can't be matched against the sheet.
+  * Rows are re-ordered by a content hash so their order can't be matched against the sheet.
 Everything is stored in cm and kg; the page converts to inches / lb on demand.
 """
 
 import argparse
 import csv
+import hashlib
 import json
-import random
 import re
 import sys
 from datetime import date
@@ -203,7 +203,9 @@ def build(csv_path, sample):
     # Safety net: no handle may appear without the consent box.
     assert sum(1 for p in people if "handle" in p) == consent_count
 
-    random.Random().shuffle(people)
+    # Order rows by a hash of their contents: unrelated to the sheet's order (so rows can't be
+    # matched back to timestamps), but stable, so rebuilding unchanged data changes nothing.
+    people.sort(key=lambda p: hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest())
     out = {
         "generated": date.today().isoformat(),
         "sample": sample,

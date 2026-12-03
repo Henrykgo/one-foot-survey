@@ -14,20 +14,20 @@ docs/data.json                  the only data that is published
 data/                           raw CSV exports (git-ignored, never publish these)
 ```
 
-## Update with real answers
+## Add new answers (one step)
 
-1. Open the responses Google Sheet, then **File → Download → Comma-separated values (.csv)**.
-2. Save it as `data/responses.csv` in this folder.
-3. Run:
+1. In the responses Google Sheet: **File → Download → Comma-separated values (.csv)**.
+   Leave it in Downloads, or drop it in the `new-csv` folder.
+2. Double-click **Update site.command** in this folder.
+3. It shows how many responses are new and lists any new named jumpers. Type `y` to publish.
 
-   ```bash
-   python3 scripts/build_data.py data/responses.csv
-   ```
+The newest CSV wins, and the whole sheet is rebuilt each time, so edits and deletions in
+the sheet carry over too. Only handles with "feature my numbers by name" ticked are kept.
+Timestamps, the free-text answers and "OK to contact me" are dropped. Raw CSVs never
+leave your computer.
 
-   The sample-data banner disappears automatically. Only handles with the
-   "feature my numbers by name" box ticked are kept. Timestamps, the free-text
-   answers and "OK to contact me" are dropped.
-4. Publish again (see below).
+From a terminal it's `python3 scripts/update_site.py` (add a file path to pick a
+specific CSV, or `--no-publish` to just rebuild).
 
 ## Preview locally
 
