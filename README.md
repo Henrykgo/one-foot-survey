@@ -26,6 +26,16 @@ the sheet carry over too. Only handles with "feature my numbers by name" ticked 
 Timestamps, the free-text answers and "OK to contact me" are dropped. Raw CSVs never
 leave your computer.
 
+**Someone answered a second time** (same Instagram handle)? Update site shows what changed
+and asks `Use the new answer? [y/N]`. Say `y` if it looks like them (DM them if unsure);
+Enter keeps their earlier answer. Your choices are saved in `data/updates.txt` (on your
+computer only), so it asks once per answer. That's also how named jumpers update or add
+lifts: they just take the survey again.
+
+**Personal links:** `https://henrykgo.github.io/one-foot-survey/#j=theirhandle` opens with
+that jumper highlighted and their card open. DM it to them; their card also has a
+"Share your dot" button.
+
 From a terminal it's `python3 scripts/update_site.py` (add a file path to pick a
 specific CSV, or `--no-publish` to just rebuild).
 

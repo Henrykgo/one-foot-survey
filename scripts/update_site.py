@@ -6,7 +6,8 @@ One-step site update.
   2. Double-click "Update site.command" (or run: python3 scripts/update_site.py).
 
 It finds the newest survey CSV, rebuilds docs/data.json from it (privacy rules and
-data/removals.txt in build_data.py), shows what changed, and after you confirm, publishes it.
+data/removals.txt in build_data.py), asks about anyone who answered a second time, shows
+what changed, and after you confirm, publishes it.
 
 Where it looks for the CSV:
   * a path you pass:            python3 scripts/update_site.py ~/Downloads/file.csv
@@ -102,6 +103,24 @@ def publish(tree, message):
     git("fetch", "-q", "origin", SITE_BRANCH, check=False)
 
 
+def review_updates(pending):
+    """Ask about each second answer from the same handle; remember the decision."""
+    lines = []
+    for u in pending:
+        old, new = build_data.describe(u["old"]), build_data.describe(u["new"])
+        diffs = [f"{k} {old[k]} -> {new[k]}" for k in old if old[k] != new[k]]
+        print(f"\n@{u['handle']} answered again ({u['ts']}):")
+        print("   " + (", ".join(diffs) if diffs else "same answers as before"))
+        ok = input("   Use the new answer? [y/N] ").strip().lower() in ("y", "yes")
+        lines.append(f"{'yes' if ok else 'no'}  @{u['handle']}  {u['ts']}")
+    new_file = not build_data.UPDATES.exists()
+    with open(build_data.UPDATES, "a", encoding="utf-8") as f:
+        if new_file:
+            f.write("# Your decisions on people who answered the survey again (written by Update site).\n"
+                    "# yes = use that newer answer, no = keep their earlier one. Edit freely.\n")
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv", nargs="?", help="CSV to use (default: newest one found)")
@@ -117,7 +136,14 @@ def main():
     if src.resolve() != RAW_COPY.resolve():
         RAW_COPY.parent.mkdir(exist_ok=True)
         shutil.copyfile(src, RAW_COPY)
-    build_data.build(RAW_COPY, sample=False)
+    info = build_data.build(RAW_COPY, sample=False)
+    if info["pending"]:
+        if args.yes:
+            print(f"\n{len(info['pending'])} second answer(s) are waiting for your OK. "
+                  "Run Update site without --yes to review them.")
+        else:
+            review_updates(info["pending"])
+            build_data.build(RAW_COPY, sample=False)
     after = json.loads(DATA_JSON.read_text(encoding="utf-8"))
 
     old_h = {p["handle"] for p in before["people"] if "handle" in p}

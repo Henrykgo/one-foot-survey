@@ -197,6 +197,16 @@
   .dlg.story .row { justify-content: center; }
   .dlg.story .fine { margin-top: 10px; }
 
+  header .survey { margin-top: 14px; }
+  .youlinks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+  .youlinks a, .youlinks button { font: inherit; color: var(--ink); font-weight: 650; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .card.wit { margin-top: 16px; }
+  .wit-pick { display: block; font-size: 14px; color: var(--ink-2); margin: 6px 0 10px; }
+  .wit-pick select { font: inherit; font-weight: 650; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px; }
+  .wit-table td:not(:first-child), .wit-table th:not(:first-child) { text-align: right; }
+  .wit-table td b { font-size: 15px; }
+  .wit-table small { color: var(--muted); font-weight: 400; }
+  .card.wit .tablewrap { max-height: none; }
   .notes { color: var(--ink-2); font-size: 14px; margin-top: 18px; max-width: 70ch; }
   .notes > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
   .notes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
@@ -219,6 +229,8 @@
     .count, .compare { padding: 0 4px; }
     .youbar { margin-top: 14px; }
     .youbar .btn { flex: 1; }
+    .wit-table { font-size: 13px; }
+    .wit-table th, .wit-table td { padding: 6px 5px; }
   }
   footer { color: var(--muted); font-size: 13px; margin-top: 6px; }
   .optout { color: var(--ink-2); font-size: 13px; margin: 24px 0 0; }
@@ -234,6 +246,7 @@
     <p class="eyebrow">One-foot jumper survey</p>
     <h1>How strong are one-foot jumpers?</h1>
     <p class="lede">Each dot is a jumper. Tap one for their numbers.</p>
+    <a class="btn primary survey" href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">Take the survey · 2 min</a>
   </header>
 
   <section class="tiles" id="tiles" aria-label="Summary"></section>
@@ -262,6 +275,13 @@
     <button type="button" class="btn primary" id="meBtn">★ Add yourself</button>
     <button type="button" class="btn" id="storyBtn">Share to story</button>
   </div>
+
+  <section class="card wit" aria-labelledby="wit-title">
+    <h2 id="wit-title">What it takes</h2>
+    <label class="wit-pick">Jumpers who reach <select id="witSel"></select> off one foot, compared with the rest</label>
+    <div class="tablewrap"><table class="wit-table" id="witTable"></table></div>
+    <p class="fine">Medians of self-reported bests. Small groups, so treat it as a rough guide.</p>
+  </section>
 
   <div class="controls">
     <label>Colour <select id="colorSel">
@@ -304,7 +324,7 @@
 <dialog class="dlg" id="meDlg" aria-labelledby="meDlgTitle">
   <form id="meForm" novalidate>
     <h3 id="meDlgTitle">Add yourself</h3>
-    <p class="fine">Your numbers stay on this device. Nothing is sent or saved anywhere else. Fields marked * are needed; leave the rest blank.</p>
+    <p class="fine">Only you see this; nothing is sent anywhere. To be counted, <a href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">take the survey</a>. * = needed.</p>
     <div class="fields" id="meFields"></div>
     <p class="formerr" id="meErr" hidden></p>
     <div class="row">
@@ -383,6 +403,8 @@
   const state = { view: "squat", x: "relSquat", y: "one", color: "none", units: "metric", namedOnly: false, focus: null, pinned: null };
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   state.units = store.get("units") || ((navigator.language || "").toLowerCase() === "en-us" ? "imperial" : "metric");
+  let jumpTo = null;     // handle from a personal link (#j=handle)
+  let witCm = null;      // "What it takes" threshold, in cm
   readHash();
 
   // ---------- Units / formatting ----------
@@ -418,6 +440,7 @@
   const svg = d3.select("#svg"), plotEl = $("plot"), card = $("jumper");
   let DATA, people = [], rendered = [], delaunay = null, scales = null;
   let me = null, layout = null, storyUrl = null, storyFile = null;
+  const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform";
 
   fetch("data.json", { cache: "no-cache" })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -480,9 +503,25 @@
     addEventListener("hashchange", () => { readHash(); render(); });
 
     initMe();
+    $("witSel").addEventListener("change", e => { witCm = +e.target.value; renderWit(); });
     renderTiles();
     render(false);
+    openPersonalLink();
   }
+
+  // A personal link (#j=handle) opens with that jumper highlighted and their card open.
+  function openPersonalLink() {
+    if (!jumpTo) return;
+    const p = people.find(q => q.handle && q.handle.toLowerCase() === jumpTo);
+    jumpTo = null;
+    if (!p) return;
+    state.focus = p.i;
+    render(false);
+    const d = rendered.find(r => r.p.i === p.i);
+    $("plot").scrollIntoView({ block: "center" });
+    if (d) showCard(d, true);
+  }
+  const personalUrl = h => location.origin + location.pathname + "#j=" + encodeURIComponent(h);
 
   function setView(id) {
     state.view = id;
@@ -499,11 +538,14 @@
     }
     if (state.view === "custom") { if (M[h.get("x")]) state.x = h.get("x"); if (M[h.get("y")]) state.y = h.get("y"); }
     const c = h.get("color"); if (c) state.color = c;
+    const j = h.get("j"); if (j) jumpTo = j.replace(/^@/, "").toLowerCase();
   }
   function writeHash() {
     const h = new URLSearchParams({ view: state.view });
     if (state.view === "custom") { h.set("x", state.x); h.set("y", state.y); }
     if (state.color !== "none") h.set("color", state.color);
+    const fp = state.focus != null && people[state.focus];
+    if (fp && fp.handle) h.set("j", fp.handle);
     history.replaceState(null, "", "#" + h.toString());
   }
 
@@ -511,12 +553,13 @@
   function renderTiles() {
     const ones = people.filter(p => p.one).map(p => (p.one.lo + p.one.hi) / 2);
     const rs = people.filter(p => p.squat).map(p => p.squat / p.weight);
-    const named = people.filter(p => p.handle).length;
+    const both = people.filter(p => p.one && p.two);
+    const oneDom = both.length >= 5 ? Math.round(100 * both.filter(p => mid(p.one) > mid(p.two)).length / both.length) : null;
     const tiles = [
       [String(people.length), "jumpers"],
       [ones.length ? `≈${Math.round(conv("len", d3.median(ones)))} ${unit("len")}` : "–", "median vertical"],
-      [rs.length ? `${d3.median(rs).toFixed(2)}×` : "–", "median squat"],
-      [String(named), "named"],
+      [oneDom != null ? `${oneDom}%` : "–", "higher off one foot"],
+      [rs.length ? `${d3.median(rs).toFixed(1)}×` : "–", "median squat"],
     ];
     const el = $("tiles"); el.replaceChildren();
     for (const [v, l] of tiles) {
@@ -524,6 +567,54 @@
       const b = document.createElement("b"); b.textContent = v;
       const s = document.createElement("span"); s.textContent = l;
       d.append(b, s); el.append(d);
+    }
+  }
+
+  // ---------- What it takes: jumpers at or above a one-foot vertical vs the rest ----------
+  function renderWit() {
+    const withOne = people.filter(p => p.one);
+    if (!withOne.length) return;
+    const step = imp() ? 2 * CM_PER_IN : 5, start = imp() ? 24 * CM_PER_IN : 60;
+    const reach = (p, t) => p.one.lo >= t - 0.6;            // "at least", using the bottom of their range
+    const opts = [];
+    for (let t = start; t <= 160; t += step) {
+      const n = withOne.filter(p => reach(p, t)).length;
+      if (n >= 3 && n <= withOne.length - 3) opts.push(t);
+    }
+    if (!opts.length) { $("witTable").replaceChildren(); return; }
+    const medOne = d3.median(withOne, p => mid(p.one));
+    if (witCm == null || !opts.some(t => Math.abs(t - witCm) < 0.01)) {
+      witCm = opts.reduce((a, b) => Math.abs(b - medOne) < Math.abs(a - medOne) ? b : a);
+    }
+    const sel = $("witSel"); sel.replaceChildren();
+    for (const t of opts) {
+      const o = document.createElement("option"); o.value = t;
+      o.textContent = `${Math.round(conv("len", t))} ${unit("len")}+`;
+      if (Math.abs(t - witCm) < 0.01) o.selected = true;
+      sel.append(o);
+    }
+    const hi = withOne.filter(p => reach(p, witCm)), lo = withOne.filter(p => !reach(p, witCm));
+    const rows = [
+      ["Back squat ÷ body wt", p => p.squat ? p.squat / p.weight : null, v => v.toFixed(2) + "×", true],
+      ["Power clean ÷ body wt", p => p.clean ? p.clean / p.weight : null, v => v.toFixed(2) + "×", true],
+      ["Hang clean ÷ body wt", p => p.hang ? p.hang / p.weight : null, v => v.toFixed(2) + "×", true],
+      ["Body weight", p => p.weight, v => `${Math.round(conv("mass", v))} ${unit("mass")}`, false],
+      ["Height", p => p.height, v => fmtHeight(v), false],
+    ];
+    const tb = $("witTable"); tb.replaceChildren();
+    const head = tb.createTHead().insertRow();
+    for (const h of ["", `${Math.round(conv("len", witCm))} ${unit("len")}+ (${hi.length})`, `Below (${lo.length})`]) {
+      const th = document.createElement("th"); th.textContent = h; head.append(th);
+    }
+    const body = tb.createTBody();
+    for (const [label, get, fmt, isLift] of rows) {
+      const tr = body.insertRow(); tr.insertCell().textContent = label;
+      for (const grp of [hi, lo]) {
+        const vals = grp.map(get).filter(v => v != null), td = tr.insertCell();
+        if (vals.length < 3) { td.textContent = "–"; continue; }
+        const b = document.createElement("b"); b.textContent = fmt(d3.median(vals)); td.append(b);
+        if (isLift) { const sm = document.createElement("small"); sm.textContent = ` (${vals.length})`; td.append(sm); }
+      }
     }
   }
 
@@ -772,6 +863,7 @@
       d ? showCard(d, true) : hideCard();
     }
     if ($("tableDetails").open) renderTable();
+    renderWit();
   }
 
   function nearest(evt, radius) {
@@ -820,7 +912,11 @@
     who.append(name);
     if (pin) {
       const x = document.createElement("button"); x.className = "close"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.textContent = "×";
-      x.addEventListener("click", ev => { ev.stopPropagation(); hideCard(); });
+      x.addEventListener("click", ev => {
+        ev.stopPropagation(); hideCard();
+        // closing a highlighted jumper (personal link or Find) brings back the full chart
+        if (state.focus != null) { state.focus = null; $("find").value = ""; render(); writeHash(); }
+      });
       who.append(x);
     }
     const meta = document.createElement("div"); meta.className = "meta";
@@ -849,9 +945,26 @@
       else { a.href = igUrl(p.handle); a.textContent = `Open @${p.handle} on Instagram ↗`; }
       card.append(a);
       if (!pin && !DATA.sample) { const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click the dot to open"; card.append(h); }
-      const out = document.createElement("div"); out.className = "hint";
-      out.textContent = `Is this you? DM @${OWNER_HANDLE} to be taken off.`;
-      card.append(out);
+      const you = document.createElement("div"); you.className = "youlinks";
+      you.append("Is this you?");
+      if (!DATA.sample) {
+        const share = document.createElement("button"); share.type = "button"; share.textContent = "Share your dot";
+        share.addEventListener("click", async ev => {
+          ev.stopPropagation();
+          const url = personalUrl(p.handle);
+          try {
+            if (navigator.share) await navigator.share({ url, title: "I'm on the one-foot jumper chart" });
+            else { await navigator.clipboard.writeText(url); share.textContent = "Link copied"; }
+          } catch { /* cancelled */ }
+        });
+        you.append(share);
+      }
+      const upd = document.createElement("a"); upd.href = SURVEY_URL; upd.target = "_blank"; upd.rel = "noopener";
+      upd.textContent = "Update your numbers"; upd.title = "Take the survey again with the same handle";
+      const rm = document.createElement("a"); rm.href = `https://ig.me/m/${OWNER_HANDLE}`; rm.target = "_blank"; rm.rel = "noopener";
+      rm.textContent = "Ask to be removed";
+      you.append(upd, rm);
+      card.append(you);
     }
 
     card.hidden = false;
@@ -1075,6 +1188,10 @@
       line(close ? "Same height off one foot and two." : ["You jump ", B(`${L(s.gap)} higher off ${s.gap > 0 ? "one foot" : "two"}`), "."]);
     }
     if (note) line(note);
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = SURVEY_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "take the survey";
+    li.append("Want to be on the chart for real? ", a, ".");
+    ul.append(li);
   }
 
   // ---------- Story image (1080 × 1920) ----------
@@ -1124,6 +1241,14 @@
       y += 70; text(`of ${s.n} one-foot jumpers in the survey`, PAD, y, F(600, 46), INK2);
       const sq = s.lifts.find(l => l.k === "squat");
       y += 66; text(sq ? `Squat ${sq.rel.toFixed(2)}× body weight · higher than ${sq.pct}%` : `One-foot vertical: ${lenU(me.one.lo)}`, PAD, y, F(650, 38), BLUE);
+    } else if (state.focus != null && people[state.focus]?.handle && people[state.focus].one) {
+      const fp = people[state.focus];
+      const others = people.filter(p => p.one && p.i !== fp.i).map(p => mid(p.one));
+      const pct = pctBelow(others, mid(fp.one));
+      y += 30; text(`@${fp.handle}'s one-foot vertical beats`, PAD, y, F(600, fit(`@${fp.handle}'s one-foot vertical beats`, CW - PAD * 2, 46, 30, 600)), INK2);
+      y += 215; text(`${pct}%`, PAD - 8, y, F(850, 230), INK);
+      y += 70; text(`of ${others.length} one-foot jumpers in the survey`, PAD, y, F(600, 46), INK2);
+      y += 66; text("I'm on the one-foot jumper chart", PAD, y, F(650, 38), BLUE);
     } else {
       const ones = people.filter(p => p.one).map(p => mid(p.one));
       y += 30; text("Median one-foot vertical", PAD, y, F(600, 46), INK2);
@@ -1179,8 +1304,9 @@
       g.beginPath(); g.moveTo(X(L.fit[0]), Y(L.fit[1])); g.lineTo(X(L.fit[2]), Y(L.fit[3])); g.stroke(); g.restore();
     }
     for (const d of order) {
-      g.beginPath(); g.arc(X(d.cx), Y(d.cy), 11, 0, Math.PI * 2);
-      g.fillStyle = DARK[colorFor(d.p)] || DARK["var(--s1)"]; g.fill();
+      const focused = d.p.i === state.focus;
+      g.beginPath(); g.arc(X(d.cx), Y(d.cy), focused ? 17 : 11, 0, Math.PI * 2);
+      g.fillStyle = focused ? "#fab219" : DARK[colorFor(d.p)] || DARK["var(--s1)"]; g.fill();
       g.lineWidth = d.p.handle ? 4 : 3; g.strokeStyle = d.p.handle ? INK : CARD; g.stroke();
     }
     if (L.me) {

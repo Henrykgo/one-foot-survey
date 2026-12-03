@@ -15,3 +15,6 @@ data/removals.txt
 
 # Built locally and published only to the history-free gh-pages branch
 docs/data.json
+
+# Your decisions on second answers (handles)
+data/updates.txt

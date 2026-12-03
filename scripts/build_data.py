@@ -137,6 +137,51 @@ def load_removals():
     return hide, delete
 
 
+# Your decisions on second answers from the same handle. Written by update_site.py:
+#   yes  @handle  <timestamp of that answer>
+#   no   @handle  <timestamp of that answer>
+UPDATES = ROOT / "data" / "updates.txt"
+
+
+def load_updates():
+    out = {}
+    if UPDATES.exists():
+        for line in UPDATES.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split(maxsplit=2)
+            if len(parts) == 3 and parts[0].lower() in ("yes", "no"):
+                out[(parts[1].lstrip("@").lower(), parts[2].strip())] = parts[0].lower() == "yes"
+    return out
+
+
+def describe(entry):
+    """A person's answer as readable fields, in the units they answered in."""
+    p = entry["person"] or {}
+    imp = p.get("unit") == "imperial"
+    def mass(kg):
+        return "–" if kg is None else (f"{round(kg / KG_PER_LB)} lb" if imp else f"{kg:g} kg")
+    def height(cm):
+        if cm is None:
+            return "–"
+        if imp:
+            t = round(cm / CM_PER_IN)
+            return f"{t // 12}'{t % 12}\""
+        return f"{round(cm)} cm"
+    band = lambda b: b["label"] if b else "–"
+    return {
+        "one-foot": "no idea" if p.get("oneNoIdea") else band(p.get("one")),
+        "two-foot": band(p.get("two")),
+        "height": height(p.get("height")),
+        "weight": mass(p.get("weight")),
+        "squat": mass(p.get("squat")),
+        "power clean": mass(p.get("clean")),
+        "hang clean": mass(p.get("hang")),
+        "named": "yes" if entry["consent"] else "no",
+    }
+
+
 def build(csv_path, sample):
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.reader(f))
@@ -170,15 +215,16 @@ def build(csv_path, sample):
         "hang": c.idx("Best hang power clean, one rep in lb (optional)"),
     }
 
+    ts_col = c.idx("Timestamp", required=False)
     hide, delete = load_removals()
-    people, skipped, consent_count, hidden, deleted = [], 0, 0, 0, 0
+    decisions = load_updates()
+
+    # 1) Parse every row.
+    parsed = []  # dicts: person (or None if unusable), handle, key (lowercase handle), ts, consent
     for r in rows[1:]:
         r = r + [""] * (len(c.header) - len(r))
         get = lambda i: r[i].strip() if i is not None else ""
-        raw_handle = (clean_handle(get(col["handle"])) or "").lower()
-        if raw_handle and raw_handle in delete:
-            deleted += 1
-            continue
+        handle = clean_handle(get(col["handle"]))
         is_metric = get(col["units"]) == "kg and cm"
         m = metric if is_metric else imperial
         unit_len = "cm" if is_metric else "in"
@@ -190,9 +236,6 @@ def build(csv_path, sample):
             height = parse_feet_inches(get(m["height"]))
             w = num(get(m["weight"]))
             weight = w * KG_PER_LB if w else None
-        if not height or not weight:
-            skipped += 1
-            continue
 
         def lift(key):
             v = num(get(m[key]))
@@ -200,27 +243,69 @@ def build(csv_path, sample):
                 return None
             return round(v if is_metric else v * KG_PER_LB, 1)
 
-        one_raw = get(m["one"])
-        sports, other = parse_sports(get(col["sports"]))
-        p = {
-            "sex": get(col["sex"]) or "Prefer not to say",
-            "sports": sports + (["Other"] if other else []),
-            "unit": "metric" if is_metric else "imperial",
-            "height": round(height, 1),
-            "weight": round(weight, 1),
-            "one": parse_band(one_raw, unit_len),
-            "oneNoIdea": one_raw == "No idea",
-            "two": parse_band(get(m["two"]), unit_len),
-            "squat": lift("squat"),
-            "clean": lift("clean"),
-            "hang": lift("hang"),
-        }
-        if FEATURE in get(col["ok"]):
-            h = clean_handle(get(col["handle"]))
-            if h and h.lower() in hide:
+        p = None
+        if height and weight:
+            one_raw = get(m["one"])
+            sports, other = parse_sports(get(col["sports"]))
+            p = {
+                "sex": get(col["sex"]) or "Prefer not to say",
+                "sports": sports + (["Other"] if other else []),
+                "unit": "metric" if is_metric else "imperial",
+                "height": round(height, 1),
+                "weight": round(weight, 1),
+                "one": parse_band(one_raw, unit_len),
+                "oneNoIdea": one_raw == "No idea",
+                "two": parse_band(get(m["two"]), unit_len),
+                "squat": lift("squat"),
+                "clean": lift("clean"),
+                "hang": lift("hang"),
+            }
+        parsed.append({"person": p, "handle": handle, "key": handle.lower() if handle else "",
+                       "ts": get(ts_col), "consent": FEATURE in get(col["ok"])})
+
+    # 2) One answer per Instagram handle: the first one, or the newest later answer you've
+    #    approved in data/updates.txt. Later answers you haven't decided on yet are "pending".
+    use = set(range(len(parsed)))
+    pending = []
+    by_key = {}
+    for i, e in enumerate(parsed):
+        if e["key"]:
+            by_key.setdefault(e["key"], []).append(i)
+    for key, idxs in by_key.items():
+        if len(idxs) < 2:
+            continue
+        chosen, waiting = idxs[0], []
+        for j in idxs[1:]:
+            d = decisions.get((key, parsed[j]["ts"]))
+            if d is True:
+                chosen = j
+            elif d is None:
+                waiting.append(j)
+        use -= set(idxs)
+        use.add(chosen)
+        for j in waiting:
+            pending.append({"handle": parsed[j]["handle"], "ts": parsed[j]["ts"],
+                            "old": parsed[chosen], "new": parsed[j]})
+
+    # 3) Apply removals and consent, keep sheet order for now.
+    people, skipped, consent_count, hidden, deleted, superseded = [], 0, 0, 0, 0, 0
+    for i, e in enumerate(parsed):
+        if e["key"] and e["key"] in delete:
+            deleted += 1
+            continue
+        if i not in use:
+            superseded += 1
+            continue
+        p = e["person"]
+        if p is None:
+            skipped += 1
+            continue
+        p = dict(p)
+        if e["consent"] and e["handle"]:
+            if e["key"] in hide:
                 hidden += 1
-            elif h:
-                p["handle"] = h
+            else:
+                p["handle"] = e["handle"]
                 consent_count += 1
         people.append(p)
 
@@ -233,7 +318,7 @@ def build(csv_path, sample):
     out = {
         "generated": date.today().isoformat(),
         "sample": sample,
-        "responses": len(rows) - 1 - deleted,
+        "responses": len(rows) - 1 - deleted - superseded,
         "people": people,
     }
     # keep the old "updated" date when nothing else changed, so a re-run publishes nothing
@@ -249,6 +334,7 @@ def build(csv_path, sample):
           f"({consent_count} named, {skipped} skipped for missing height/weight"
           + (f", {hidden} un-named and {deleted} left out by removals.txt" if hidden or deleted else "") + ")"
           + (" [SAMPLE DATA]" if sample else ""))
+    return {"pending": pending}
 
 
 def main():
