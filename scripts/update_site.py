@@ -8,10 +8,10 @@ One-step site update.
 It finds the newest survey CSV, rebuilds docs/data.json from it (privacy rules in
 build_data.py), shows what changed, and after you confirm, pushes it live.
 
-Where it looks for the CSV, newest file wins:
+Where it looks for the CSV:
   * a path you pass:            python3 scripts/update_site.py ~/Downloads/file.csv
-  * the  new-csv/  folder in this project (drop it there if you like)
-  * ~/Downloads and ~/Desktop, files named "One-foot jumper survey*.csv"
+  * otherwise the newest survey CSV in  new-csv/  (this project), ~/Downloads or ~/Desktop.
+    It recognises the survey by its column headers, so the file name doesn't matter.
 """
 
 import argparse
@@ -31,16 +31,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_data  # noqa: E402
 
 
+def is_survey_csv(path):
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            head = f.readline()
+    except OSError:
+        return False
+    return "Your best one-foot vertical" in head and "Instagram handle" in head
+
+
 def find_csv(arg):
     if arg:
         p = Path(arg).expanduser()
         if not p.is_file():
             sys.exit(f"Not found: {p}")
         return p
-    candidates = list(DROP.glob("*.csv")) if DROP.is_dir() else []
-    if not candidates:
-        for folder in (Path.home() / "Downloads", Path.home() / "Desktop"):
-            candidates += folder.glob("One-foot jumper survey*.csv")
+    # Any CSV in these folders whose header is this survey's, whatever the file is called
+    # (Google Forms and Google Sheets name their downloads differently). Newest one wins.
+    candidates = []
+    for folder in (DROP, Path.home() / "Downloads", Path.home() / "Desktop"):
+        if folder.is_dir():
+            candidates += [p for p in folder.glob("*.csv") if is_survey_csv(p)]
     if not candidates:
         sys.exit("No survey CSV found. Download it from the Google Sheet (File > Download > CSV) "
                  "or drop it in the new-csv folder, then run this again.")
