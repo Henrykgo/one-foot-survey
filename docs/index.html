@@ -880,7 +880,7 @@
   svg.on("pointermove", e => {
     if (e.pointerType !== "mouse" || state.pinned != null) return;
     const d = nearest(e, 24);
-    svg.style("cursor", d ? (d.p.handle && !DATA.sample ? "pointer" : "default") : null);
+    svg.style("cursor", d ? "pointer" : null);
     d ? showCard(d, false) : hideCard();
   });
   svg.on("pointerleave", e => { if (e.pointerType === "mouse" && state.pinned == null) hideCard(); });
@@ -893,9 +893,7 @@
     const mouse = realMouse();
     const d = nearest(e, mouse ? 24 : 34);
     if (!d) { hideCard(); return; }
-    // Desktop: the hover card already showed the stats, so clicking a named dot opens their Instagram.
-    // Phones: a tap always opens the stats card first; the card has the Instagram button.
-    if (mouse && d.p.handle && !DATA.sample) { window.open(igUrl(d.p.handle), "_blank", "noopener"); return; }
+    // Clicking or tapping a dot keeps its card open, so its Instagram button and links can be used.
     showCard(d, true);
   });
 
@@ -944,7 +942,7 @@
       if (DATA.sample) { a.setAttribute("aria-disabled", "true"); a.textContent = "Instagram link (sample data)"; }
       else { a.href = igUrl(p.handle); a.textContent = `Open @${p.handle} on Instagram ↗`; }
       card.append(a);
-      if (!pin && !DATA.sample) { const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click the dot to open"; card.append(h); }
+      if (!pin) { const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click the dot for links"; card.append(h); }
       const you = document.createElement("div"); you.className = "youlinks";
       you.append("Is this you?");
       if (!DATA.sample) {
@@ -961,9 +959,7 @@
       }
       const upd = document.createElement("a"); upd.href = SURVEY_URL; upd.target = "_blank"; upd.rel = "noopener";
       upd.textContent = "Update your numbers"; upd.title = "Take the survey again with the same handle";
-      const rm = document.createElement("a"); rm.href = `https://ig.me/m/${OWNER_HANDLE}`; rm.target = "_blank"; rm.rel = "noopener";
-      rm.textContent = "Ask to be removed";
-      you.append(upd, rm);
+      you.append(upd);
       card.append(you);
     }
 
