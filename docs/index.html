@@ -124,6 +124,7 @@
     box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 12px 14px; font-size: 14px;
   }
   .jumper[hidden] { display: none; }
+  .jumper.preview { pointer-events: none; }
   .jumper .who { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .jumper .meta { color: var(--ink-2); font-size: 13px; margin: 1px 0 8px; }
   .jumper dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
@@ -937,12 +938,14 @@
     row("Hang clean", lift(p.hang));
     card.append(who, meta, dl);
 
-    if (p.handle) {
+    if (p.handle && !pin) {
+      const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click the dot for Instagram & links"; card.append(h);
+    }
+    if (p.handle && pin) {
       const a = document.createElement("a"); a.className = "ig"; a.target = "_blank"; a.rel = "noopener";
       if (DATA.sample) { a.setAttribute("aria-disabled", "true"); a.textContent = "Instagram link (sample data)"; }
       else { a.href = igUrl(p.handle); a.textContent = `Open @${p.handle} on Instagram ↗`; }
       card.append(a);
-      if (!pin) { const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click the dot for links"; card.append(h); }
       const you = document.createElement("div"); you.className = "youlinks";
       you.append("Is this you?");
       if (!DATA.sample) {
@@ -964,6 +967,7 @@
     }
 
     card.hidden = false;
+    card.classList.toggle("preview", !pin);
     const sheet = matchMedia("(max-width: 640px), (pointer: coarse)").matches && pin;
     card.classList.toggle("sheet", sheet);
     if (!sheet) {
