@@ -197,6 +197,10 @@
   .dlg.story img { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 12px; }
   .dlg.story .row { justify-content: center; }
   .dlg.story .fine { margin-top: 10px; }
+  .pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; }
+  .pick[hidden] { display: none; }
+  .pick button { font: inherit; font-size: 13px; font-weight: 650; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+  .pick button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 
   header .survey { margin-top: 14px; }
   .youlinks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
@@ -337,6 +341,7 @@
 </dialog>
 
 <dialog class="dlg story" id="storyDlg" aria-label="Story image">
+  <div class="pick" id="storyPick" role="group" aria-label="What to show" hidden></div>
   <img id="storyImg" alt="Story image of the current chart">
   <div class="row">
     <button type="button" class="btn primary" id="storyShare" hidden>Share…</button>
@@ -947,14 +952,13 @@
       else { a.href = igUrl(p.handle); a.textContent = `Open @${p.handle} on Instagram ↗`; }
       card.append(a);
       const you = document.createElement("div"); you.className = "youlinks";
-      you.append("Is this you?");
       if (!DATA.sample) {
-        const share = document.createElement("button"); share.type = "button"; share.textContent = "Share your dot";
+        const share = document.createElement("button"); share.type = "button"; share.textContent = "Share profile";
         share.addEventListener("click", async ev => {
           ev.stopPropagation();
           const url = personalUrl(p.handle);
           try {
-            if (navigator.share) await navigator.share({ url, title: "I'm on the one-foot jumper chart" });
+            if (navigator.share) await navigator.share({ url, title: `@${p.handle} on the one-foot jumper chart` });
             else { await navigator.clipboard.writeText(url); share.textContent = "Link copied"; }
           } catch { /* cancelled */ }
         });
@@ -1174,11 +1178,16 @@
     };
     const L = v => `${Math.round(conv("len", Math.abs(v)))} ${unit("len")}`;
     const s = meStats();
-    line(`One-foot vertical ${L(me.one.lo)}: higher than `, B(`${s.onePct}%`), ` of jumpers.`);
-    for (const l of s.lifts) line(`${l.name} ${l.rel.toFixed(2)}× body wt: higher than `, B(`${l.pct}%`), ".");
+    // ranks only when they're in the top half; otherwise just the number
+    if (s.onePct >= 50) line(`One-foot vertical ${L(me.one.lo)}: higher than `, B(`${s.onePct}%`), ` of jumpers.`);
+    else line("One-foot vertical ", B(L(me.one.lo)), ".");
+    for (const l of s.lifts) {
+      if (l.pct >= 50) line(`${l.name} ${l.rel.toFixed(2)}× body wt: higher than `, B(`${l.pct}%`), ".");
+      else line(`${l.name} `, B(`${l.rel.toFixed(2)}× body wt`), ".");
+    }
     if (s.similar) {
       const d = me.one.lo - s.similar.med, close = Math.abs(conv("len", d)) < 1;
-      line("Similar squatters jump ", B(`≈${L(s.similar.med)}`), close ? ". You match them." : [". You're ", B(`${L(d)} ${d > 0 ? "higher" : "lower"}`), "."]);
+      line("Similar squatters jump ", B(`≈${L(s.similar.med)}`), close ? ". You match them." : d > 0 ? [". You're ", B(`${L(d)} higher`), "."] : ".");
     }
     if (s.gap != null) {
       const close = Math.abs(conv("len", s.gap)) < 1;
@@ -1195,9 +1204,62 @@
   const DARK = { "var(--s1)": "#3987e5", "var(--s2)": "#d95926", "var(--s3)": "#199e70", "var(--off)": "#4a4a47" };
   const pageUrl = () => (location.origin + location.pathname).replace(/index\.html$/, "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
+  // ---------- What a story can show ----------
+  // Ranks are only ever printed in the top half; below that a story shows the number itself.
+  let storyChoice = null;
+  function subjectStats(subj, isMe) {
+    const out = [], others = people.filter(p => isMe || p.i !== subj.i);
+    if (subj.one) {
+      const v = isMe ? subj.one.lo : mid(subj.one);
+      const arr = others.filter(p => p.one).map(p => mid(p.one));
+      out.push({ key: "one", chip: "One-foot vertical", label: "one-foot vertical", pct: pctBelow(arr, v), n: arr.length,
+                 who: "one-foot jumpers", big: `${Math.round(conv("len", v))} ${unit("len")}`, sub: "off one foot, with a run-up" });
+    }
+    for (const [k, chip, label, view] of [["squat", "Squat", "back squat", "squat"], ["clean", "Power clean", "power clean", "clean"], ["hang", "Hang clean", "hang power clean", "hang"]]) {
+      if (subj[k] == null) continue;
+      const rel = subj[k] / subj.weight, arr = others.filter(p => p[k]).map(p => p[k] / p.weight);
+      if (arr.length < 5) continue;
+      out.push({ key: k, chip, label, view, pct: pctBelow(arr, rel), n: arr.length,
+                 who: `jumpers who logged a ${label}`, big: `${rel.toFixed(2)}×`, sub: `body weight ${label}` });
+    }
+    return out;
+  }
+  function storySubject() {
+    if (me) return { subj: me, isMe: true, stats: subjectStats(me, true) };
+    const fp = state.focus != null ? people[state.focus] : null;
+    if (fp && fp.handle) return { subj: fp, isMe: false, stats: subjectStats(fp, false) };
+    return null;
+  }
+  const bestStat = stats => stats.slice().sort((a, b) => b.pct - a.pct)[0];
+
   async function makeStory() {
     if (!layout) return;
-    const canvas = drawStory();
+    const sub = storySubject(), pick = $("storyPick");
+    pick.replaceChildren();
+    pick.hidden = !(sub && sub.isMe);
+    if (sub && sub.isMe) {
+      // you choose what goes on your story; it starts on your strongest stat
+      if (!sub.stats.some(s => s.key === storyChoice) && storyChoice !== "chart") storyChoice = bestStat(sub.stats)?.key || "chart";
+      for (const o of [...sub.stats.map(s => ({ key: s.key, chip: s.chip, view: s.view })), { key: "chart", chip: "Just the chart" }]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = o.chip;
+        b.setAttribute("aria-pressed", o.key === storyChoice);
+        b.addEventListener("click", () => {
+          storyChoice = o.key;
+          if (o.view && state.view !== o.view) setView(o.view);   // show the matching chart
+          makeStory();
+        });
+        pick.append(b);
+      }
+    }
+    // the chart on the story matches the stat it shows (e.g. a squat story uses the squat chart)
+    const shown = sub && (sub.isMe ? sub.stats.find(s => s.key === storyChoice)
+                                   : sub.stats.filter(s => s.pct >= 50).sort((a, b) => b.pct - a.pct)[0]);
+    if (shown && shown.view && state.view !== shown.view) {
+      const keep = state.focus;
+      setView(shown.view);
+      state.focus = keep; render(false);
+    }
+    const canvas = drawStory(sub);
     const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
     if (storyUrl) URL.revokeObjectURL(storyUrl);
     storyUrl = URL.createObjectURL(blob);
@@ -1208,7 +1270,7 @@
     $("storyDlg").showModal();
   }
 
-  function drawStory() {
+  function drawStory(sub) {
     const CW = 1080, CH = 1920, PAD = 80;
     const c = document.createElement("canvas"); c.width = CW; c.height = CH;
     const g = c.getContext("2d");
@@ -1231,21 +1293,24 @@
     text("one-foot jumpers?", PAD, y, F(800, 88), INK); y += 70;
 
     const lenU = v => `${Math.round(conv("len", v))} ${unit("len")}`;
-    if (me) {
-      const s = meStats();
-      y += 30; text("My one-foot vertical beats", PAD, y, F(600, 46), INK2);
-      y += 215; text(`${s.onePct}%`, PAD - 8, y, F(850, 230), INK);
-      y += 70; text(`of ${s.n} one-foot jumpers in the survey`, PAD, y, F(600, 46), INK2);
-      const sq = s.lifts.find(l => l.k === "squat");
-      y += 66; text(sq ? `Squat ${sq.rel.toFixed(2)}× body weight · higher than ${sq.pct}%` : `One-foot vertical: ${lenU(me.one.lo)}`, PAD, y, F(650, 38), BLUE);
-    } else if (state.focus != null && people[state.focus]?.handle && people[state.focus].one) {
-      const fp = people[state.focus];
-      const others = people.filter(p => p.one && p.i !== fp.i).map(p => mid(p.one));
-      const pct = pctBelow(others, mid(fp.one));
-      y += 30; text(`@${fp.handle}'s one-foot vertical beats`, PAD, y, F(600, fit(`@${fp.handle}'s one-foot vertical beats`, CW - PAD * 2, 46, 30, 600)), INK2);
-      y += 215; text(`${pct}%`, PAD - 8, y, F(850, 230), INK);
-      y += 70; text(`of ${others.length} one-foot jumpers in the survey`, PAD, y, F(600, 46), INK2);
-      y += 66; text("I'm on the one-foot jumper chart", PAD, y, F(650, 38), BLUE);
+    const line1 = t => { y += 30; text(t, PAD, y, F(600, fit(t, CW - PAD * 2, 46, 28, 600)), INK2); };
+    const bigLine = (t, px = 230) => { y += 215; text(t, PAD - 8, y, F(850, fit(t, CW - PAD * 2 + 8, px, 90, 850)), INK); };
+    const line3 = t => { y += 70; text(t, PAD, y, F(600, fit(t, CW - PAD * 2, 46, 28, 600)), INK2); };
+    const line4 = t => { y += 66; text(t, PAD, y, F(650, fit(t, CW - PAD * 2, 38, 26, 650)), BLUE); };
+    if (sub && sub.isMe) {
+      const st = sub.stats.find(s => s.key === storyChoice);
+      if (!st) {                                   // "Just the chart"
+        line1("I compared myself with"); bigLine(String(people.length)); line3("one-foot jumpers"); line4("Where do you land?");
+      } else if (st.pct >= 50) {                   // a rank, but only a flattering one
+        line1(`My ${st.label} beats`); bigLine(`${st.pct}%`); line3(`of ${st.n} ${st.who}`); line4(`${st.big} ${st.key === "one" ? "off one foot" : "body weight"}`);
+      } else {                                     // below the middle: the number, no rank
+        line1(`My ${st.label}`); bigLine(st.big); line3(st.sub); line4(`On the chart with ${people.length} one-foot jumpers`);
+      }
+    } else if (sub) {
+      // someone else's profile: never a rank they didn't choose; their best stat only if it's top half
+      const h = sub.subj.handle, best = sub.stats.filter(s => s.pct >= 50).sort((a, b) => b.pct - a.pct)[0];
+      if (best) { line1(`@${h}'s ${best.label} beats`); bigLine(`${best.pct}%`); line3(`of ${best.n} ${best.who}`); line4("On the one-foot jumper chart"); }
+      else { line1("On the one-foot jumper chart"); bigLine(`@${h}`, 150); line3(`with ${people.length} one-foot jumpers`); line4("Where do you land?"); }
     } else {
       const ones = people.filter(p => p.one).map(p => mid(p.one));
       y += 30; text("Median one-foot vertical", PAD, y, F(600, 46), INK2);
