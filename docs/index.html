@@ -192,7 +192,7 @@
   .fields input:user-invalid { border-color: #d03b3b; }
   .formerr { color: #d03b3b; font-size: 14px; margin: 10px 0 0; }
   .formerr[hidden] { display: none; }
-  @media (max-width: 420px) { .fields { grid-template-columns: 1fr; } }
+  @media (max-width: 330px) { .fields { grid-template-columns: 1fr; } }
   .dlg.story { width: min(420px, calc(100% - 24px)); text-align: center; }
   .dlg.story img { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 12px; }
   .dlg.story .row { justify-content: center; }
@@ -244,6 +244,23 @@
   .optout { color: var(--ink-2); font-size: 13px; margin: 24px 0 0; }
   .optout a { color: inherit; font-weight: 650; }
   .err { color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  /* Phones and other touch screens: everything tappable is at least ~40px tall */
+  @media (pointer: coarse), (max-width: 520px) {
+    .seg button { min-height: 40px; padding: 8px 10px; white-space: nowrap; font-size: 13px; }
+    .topline .eyebrow { font-size: 12px; letter-spacing: .04em; white-space: nowrap; }
+    select, input[type="search"] { min-height: 40px; }
+    .controls label:has(input[type="checkbox"]) { min-height: 40px; }
+    .controls input[type="checkbox"] { width: 20px; height: 20px; }
+    details > summary { padding: 10px 0; }
+    .optout a { display: inline-block; padding: 10px 0; }
+    .jumper .close { min-width: 40px; min-height: 40px; margin: -10px -10px -10px 0; font-size: 24px; }
+    .jumper .youlinks button { padding: 10px 0; }
+    .pick { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; margin: 0 -16px 10px; padding: 0 16px; }
+    .pick::-webkit-scrollbar { display: none; }
+    .pick button { flex: none; min-height: 38px; }
+    .dlg.story img { max-height: 52vh; }
+    .dlg { padding: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -986,7 +1003,13 @@
       let left = cx + 16; if (left + w > PW) left = cx - w - 16; left = Math.max(0, left);
       let top = cy - h / 2; top = Math.max(0, Math.min(PH - h, top));
       card.style.left = left + "px"; card.style.top = top + "px";
-    } else { card.style.left = card.style.top = ""; }
+    } else {
+      card.style.left = card.style.top = "";
+      // keep the tapped dot visible above the card that slides up from the bottom
+      const sr = svg.node().getBoundingClientRect(), k = sr.width / svg.node().viewBox.baseVal.width;
+      const dotY = sr.top + d.cy * k, room = innerHeight - card.offsetHeight - 28;
+      if (dotY > room) window.scrollBy({ top: dotY - room, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
 
     svg.selectAll("circle.dot, path.bar").classed("hot", c => c.p.i === p.i || c.p.i === state.focus);
   }
