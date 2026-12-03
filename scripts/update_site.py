@@ -69,7 +69,12 @@ def main():
     src = find_csv(args.csv)
     print(f"Using: {src}")
 
-    before = load(DATA_JSON)
+    # compare against what's published (last commit), not a local rebuild that wasn't pushed
+    shown = git("show", "HEAD:docs/data.json", check=False)
+    try:
+        before = json.loads(shown.stdout) if shown.returncode == 0 else load(DATA_JSON)
+    except ValueError:
+        before = load(DATA_JSON)
     if src.resolve() != RAW_COPY.resolve():
         RAW_COPY.parent.mkdir(exist_ok=True)
         shutil.copyfile(src, RAW_COPY)
