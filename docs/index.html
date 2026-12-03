@@ -202,7 +202,10 @@
   .pick button { font: inherit; font-size: 13px; font-weight: 650; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
   .pick button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 
-  header .survey { margin-top: 14px; }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .topline .eyebrow { margin: 0; }
+  .takepart { margin-top: 24px; padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); text-align: center; }
+  .takepart p { margin: 0 0 12px; font-weight: 650; }
   .youlinks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
   .youlinks a, .youlinks button { font: inherit; color: var(--ink); font-weight: 650; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .card.wit { margin-top: 16px; }
@@ -248,10 +251,15 @@
   <div class="sample" id="sample" hidden><strong>Sample data.</strong> These are made-up answers to preview the page. Real results are coming once enough jumpers have answered.</div>
 
   <header>
-    <p class="eyebrow">One-foot jumper survey</p>
+    <div class="topline">
+      <p class="eyebrow">One-foot jumper survey</p>
+      <span class="seg" role="group" aria-label="Units">
+        <button type="button" data-units="metric">cm · kg</button>
+        <button type="button" data-units="imperial">ft · lb</button>
+      </span>
+    </div>
     <h1>How strong are one-foot jumpers?</h1>
     <p class="lede">Each dot is a jumper. Tap one for their numbers.</p>
-    <a class="btn primary survey" href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">Take the survey · 2 min</a>
   </header>
 
   <section class="tiles" id="tiles" aria-label="Summary"></section>
@@ -300,10 +308,6 @@
         <option value="sport:Dunking">Dunking</option>
       </optgroup>
     </select></label>
-    <span class="seg" role="group" aria-label="Units">
-      <button type="button" data-units="metric">cm · kg</button>
-      <button type="button" data-units="imperial">in · lb</button>
-    </span>
     <label><input type="checkbox" id="namedOnly"> Named only</label>
     <label>Find <input type="search" id="find" list="handles" placeholder="@handle" autocomplete="off" spellcheck="false"></label>
     <datalist id="handles"></datalist>
@@ -322,6 +326,10 @@
       <div class="tablewrap"><table id="table"></table></div>
     </details>
   </details>
+  <section class="takepart">
+    <p>Jump off one foot? Add your numbers to the chart.</p>
+    <a class="btn primary" href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">Take the survey · 2 min</a>
+  </section>
   <p class="optout">Featured and changed your mind? <a href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">DM @henrykgo</a> and you'll be taken off.</p>
   <footer id="footer"></footer>
 </div>
