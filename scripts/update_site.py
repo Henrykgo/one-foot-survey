@@ -5,30 +5,47 @@ One-step site update.
   1. In the responses Google Sheet: File > Download > Comma-separated values (.csv).
   2. Double-click "Update site.command" (or run: python3 scripts/update_site.py).
 
-It finds the newest survey CSV, rebuilds docs/data.json from it (privacy rules in
-build_data.py), shows what changed, and after you confirm, pushes it live.
+It finds the newest survey CSV, rebuilds docs/data.json from it (privacy rules and
+data/removals.txt in build_data.py), shows what changed, and after you confirm, publishes it.
 
 Where it looks for the CSV:
   * a path you pass:            python3 scripts/update_site.py ~/Downloads/file.csv
   * otherwise the newest survey CSV in  new-csv/  (this project), ~/Downloads or ~/Desktop.
     It recognises the survey by its column headers, so the file name doesn't matter.
+
+How it publishes: the live site is served from the "gh-pages" branch, which holds only
+index.html and data.json in ONE commit with no history. Every publish replaces that commit,
+so when someone is taken off, no older copy of the data stays on GitHub.
+The data is never committed to the main branch (docs/data.json is git-ignored there).
 """
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_JSON = ROOT / "docs" / "data.json"
+DOCS = ROOT / "docs"
+DATA_JSON = DOCS / "data.json"
 RAW_COPY = ROOT / "data" / "responses.csv"  # git-ignored
 DROP = ROOT / "new-csv"
 LIVE_URL = "https://henrykgo.github.io/one-foot-survey/"
+SITE_BRANCH = "gh-pages"
+PUBLISH = ["index.html", "data.json"]  # the only files that go public
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_data  # noqa: E402
+
+
+def git(*args, check=True, env=None, input=None):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, env=env, input=input)
+    if check and r.returncode != 0:
+        sys.exit(f"git {' '.join(args)} failed:\n{r.stderr}")
+    return r
 
 
 def is_survey_csv(path):
@@ -58,39 +75,50 @@ def find_csv(arg):
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
-def load(path):
+def published_data():
+    """The data.json that's live right now (from the gh-pages branch on GitHub)."""
+    git("fetch", "-q", "origin", SITE_BRANCH, check=False)
+    r = git("show", f"origin/{SITE_BRANCH}:data.json", check=False)
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return json.loads(r.stdout) if r.returncode == 0 else {"responses": 0, "people": []}
+    except ValueError:
         return {"responses": 0, "people": []}
 
 
-def git(*args, check=True):
-    return subprocess.run(["git", *args], cwd=ROOT, check=check, capture_output=True, text=True)
+def site_tree():
+    """A git tree holding only the files in PUBLISH (plus .nojekyll), built without touching main."""
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {**os.environ, "GIT_INDEX_FILE": os.path.join(tmp, "index")}
+        files = [(name, git("hash-object", "-w", str(DOCS / name)).stdout.strip()) for name in PUBLISH]
+        files.append((".nojekyll", git("hash-object", "-w", "--stdin", input="").stdout.strip()))
+        for name, sha in files:
+            git("update-index", "--add", "--cacheinfo", f"100644,{sha},{name}", env=env)
+        return git("write-tree", env=env).stdout.strip()
+
+
+def publish(tree, message):
+    commit = git("commit-tree", tree, "-m", message).stdout.strip()  # no parent: no history
+    git("push", "-q", "--force", "origin", f"{commit}:refs/heads/{SITE_BRANCH}")
+    git("fetch", "-q", "origin", SITE_BRANCH, check=False)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv", nargs="?", help="CSV to use (default: newest one found)")
     ap.add_argument("--yes", action="store_true", help="publish without asking")
-    ap.add_argument("--no-publish", action="store_true", help="rebuild only, don't push")
+    ap.add_argument("--no-publish", action="store_true", help="rebuild only, don't publish")
     ap.add_argument("--trailer", default="", help=argparse.SUPPRESS)
     args = ap.parse_args()
 
     src = find_csv(args.csv)
     print(f"Using: {src}")
 
-    # compare against what's published (last commit), not a local rebuild that wasn't pushed
-    shown = git("show", "HEAD:docs/data.json", check=False)
-    try:
-        before = json.loads(shown.stdout) if shown.returncode == 0 else load(DATA_JSON)
-    except ValueError:
-        before = load(DATA_JSON)
+    before = published_data()
     if src.resolve() != RAW_COPY.resolve():
         RAW_COPY.parent.mkdir(exist_ok=True)
         shutil.copyfile(src, RAW_COPY)
     build_data.build(RAW_COPY, sample=False)
-    after = load(DATA_JSON)
+    after = json.loads(DATA_JSON.read_text(encoding="utf-8"))
 
     old_h = {p["handle"] for p in before["people"] if "handle" in p}
     new_h = {p["handle"] for p in after["people"] if "handle" in p}
@@ -103,10 +131,12 @@ def main():
         for h in sorted(new_h - old_h, key=str.lower):
             print(f"   @{h}   https://www.instagram.com/{h}/")
     if old_h - new_h:
-        print("No longer named: " + ", ".join("@" + h for h in sorted(old_h - new_h, key=str.lower)))
+        print("Taken off the page: " + ", ".join("@" + h for h in sorted(old_h - new_h, key=str.lower)))
 
-    if git("diff", "--quiet", "--", "docs/data.json", check=False).returncode == 0:
-        print("\nNothing changed, so there's nothing to publish.")
+    tree = site_tree()
+    live = git("rev-parse", "-q", "--verify", f"origin/{SITE_BRANCH}^{{tree}}", check=False).stdout.strip()
+    if tree == live:
+        print("\nThe live site already matches. Nothing to publish.")
         return
     if args.no_publish:
         print("\nRebuilt docs/data.json (not published).")
@@ -116,14 +146,10 @@ def main():
             print("Not published. Run this again when you're ready.")
             return
 
-    msg = f"Update results: {after['responses']} responses"
+    msg = f"Site: {after['responses']} responses"
     if args.trailer:
         msg += "\n\n" + args.trailer
-    git("add", "docs/data.json")
-    git("commit", "-q", "-m", msg)
-    push = git("push", "-q", check=False)
-    if push.returncode != 0:
-        sys.exit("Push failed:\n" + push.stderr)
+    publish(tree, msg)
     print(f"\nPublished. The site updates in about a minute: {LIVE_URL}")
 
 

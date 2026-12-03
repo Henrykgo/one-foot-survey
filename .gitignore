@@ -9,3 +9,9 @@ __pycache__/
 
 # Drop folder for new survey exports (raw, contains handles)
 new-csv/
+
+# Removal requests (names)
+data/removals.txt
+
+# Built locally and published only to the history-free gh-pages branch
+docs/data.json

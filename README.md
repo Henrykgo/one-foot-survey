@@ -10,8 +10,8 @@ build-survey-form.gs            builds the Google Form (already done)
 scripts/make_fake_responses.py  makes sample answers for testing
 scripts/build_data.py           responses CSV -> docs/data.json (privacy-cleaned)
 docs/index.html                 the page
-docs/data.json                  the only data that is published
-data/                           raw CSV exports (git-ignored, never publish these)
+docs/data.json                  the only data that is published (built locally, not committed)
+data/                           raw CSV exports + removals.txt (git-ignored, never publish these)
 ```
 
 ## Add new answers (one step)
@@ -38,31 +38,27 @@ python3 -m http.server 8765 --directory docs
 Then open http://localhost:8765. Opening `index.html` by double-clicking won't
 load the data, so use the command above.
 
-## Publish free on GitHub Pages
+## Someone wants to be taken off
 
-One-time setup:
+The page footer and every named jumper's card say "DM @henrykgo to be taken off".
+When someone asks:
 
-1. Create a free account at github.com, then click **New repository** and name it
-   e.g. `one-foot-survey` (Public).
-2. In this folder:
+1. Add them to `data/removals.txt` (it stays on your computer):
+   - `@theirhandle` removes their name and link; their numbers stay as an anonymous dot.
+   - `@theirhandle delete` leaves their whole answer out.
+2. Double-click **Update site.command** and type `y`. It lists them under "Taken off the page".
+3. Reply to them once it's live. If they want their numbers gone too, also delete their row
+   in the Google Sheet.
 
-   ```bash
-   git init && git add . && git commit -m "Survey results page"
-   ```
+Act within a few days (EU rules allow at most a month). The entry stays in `removals.txt`,
+so they stay off even when you download a fresh CSV.
 
-   ```bash
-   git branch -M main && git remote add origin https://github.com/YOUR-NAME/one-foot-survey.git && git push -u origin main
-   ```
+## How publishing works
 
-3. In the repo on GitHub, go to **Settings → Pages**. Under *Build and deployment*, choose
-   **Deploy from a branch**, pick `main` and `/docs`, then click Save.
-4. After about a minute the page is live at `https://YOUR-NAME.github.io/one-foot-survey/`.
-
-Each update after that:
-
-```bash
-git add docs/data.json && git commit -m "Update results" && git push
-```
+GitHub Pages serves the `gh-pages` branch, which holds only `index.html` and `data.json`
+in a single commit with no history. Each update replaces that commit, so after a removal
+no older copy of the data stays on GitHub. `docs/data.json` is never committed to `main`.
+To publish a change to `docs/index.html`, run the updater the same way.
 
 ## Add yourself + story images
 
@@ -71,12 +67,8 @@ view and see where they stand. Those numbers stay in their own browser
 (`localStorage`). They're never sent anywhere and never appear in the survey data.
 
 **Share to story** makes a 1080×1920 image of the current view, with their star
-and percentile if they added themselves. To print your Instagram handle on it, set
-this line near the end of `docs/index.html`:
-
-```js
-const OWNER_HANDLE = "yourname";
-```
+and percentile if they added themselves, plus "Survey by @henrykgo" (`OWNER_HANDLE`
+near the end of `docs/index.html`).
 
 ## Handy links for stories and videos
 

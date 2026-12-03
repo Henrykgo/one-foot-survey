@@ -23,6 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data.json"
+# People who asked to be taken off. Stays on your computer (git-ignored). One per line:
+#   @name          -> their handle is removed; they stay as an anonymous dot
+#   @name delete   -> their whole answer is left out
+REMOVALS = ROOT / "data" / "removals.txt"
 
 CM_PER_IN = 2.54
 KG_PER_LB = 1 / 2.20462
@@ -120,6 +124,19 @@ def clean_handle(s):
     return h if HANDLE_RE.match(h) else None
 
 
+def load_removals():
+    hide, delete = set(), set()
+    if REMOVALS.exists():
+        for line in REMOVALS.read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            parts = line.split()
+            h = parts[0].lstrip("@").lower()
+            (delete if len(parts) > 1 and parts[1].lower() == "delete" else hide).add(h)
+    return hide, delete
+
+
 def build(csv_path, sample):
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         rows = list(csv.reader(f))
@@ -153,10 +170,15 @@ def build(csv_path, sample):
         "hang": c.idx("Best hang power clean, one rep in lb (optional)"),
     }
 
-    people, skipped, consent_count = [], 0, 0
+    hide, delete = load_removals()
+    people, skipped, consent_count, hidden, deleted = [], 0, 0, 0, 0
     for r in rows[1:]:
         r = r + [""] * (len(c.header) - len(r))
         get = lambda i: r[i].strip() if i is not None else ""
+        raw_handle = (clean_handle(get(col["handle"])) or "").lower()
+        if raw_handle and raw_handle in delete:
+            deleted += 1
+            continue
         is_metric = get(col["units"]) == "kg and cm"
         m = metric if is_metric else imperial
         unit_len = "cm" if is_metric else "in"
@@ -195,7 +217,9 @@ def build(csv_path, sample):
         }
         if FEATURE in get(col["ok"]):
             h = clean_handle(get(col["handle"]))
-            if h:
+            if h and h.lower() in hide:
+                hidden += 1
+            elif h:
                 p["handle"] = h
                 consent_count += 1
         people.append(p)
@@ -209,13 +233,21 @@ def build(csv_path, sample):
     out = {
         "generated": date.today().isoformat(),
         "sample": sample,
-        "responses": len(rows) - 1,
+        "responses": len(rows) - 1 - deleted,
         "people": people,
     }
+    # keep the old "updated" date when nothing else changed, so a re-run publishes nothing
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+        if {k: v for k, v in prev.items() if k != "generated"} == {k: v for k, v in out.items() if k != "generated"}:
+            out["generated"] = prev["generated"]
+    except (OSError, ValueError, KeyError):
+        pass
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {len(people)} jumpers to {OUT.relative_to(ROOT)} "
-          f"({consent_count} named, {skipped} skipped for missing height/weight)"
+          f"({consent_count} named, {skipped} skipped for missing height/weight"
+          + (f", {hidden} un-named and {deleted} left out by removals.txt" if hidden or deleted else "") + ")"
           + (" [SAMPLE DATA]" if sample else ""))
 
 
