@@ -3,34 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fafaf8">
 <title>One-Foot Jumper Survey</title>
 <meta name="description" content="How strong are one-foot jumpers? Survey results plotted jumper by jumper: one-foot vertical against squat, cleans, body weight and height.">
 <meta property="og:title" content="How strong are one-foot jumpers?">
 <meta property="og:description" content="Survey results plotted jumper by jumper. Tap a ringed dot to see who it is.">
 <style>
-  /* Graphite ground, one brand colour ("track red"). Red marks the data; everything else is neutral. */
+  /* The Attunelog look: warm off-white page, white cards with hairlines, black for actions,
+     the logo's teal for the data, burnt orange for the one dot you're looking at. */
   :root {
-    color-scheme: dark;
-    --page:      #0b0c0e;
-    --solid:     #15171a;              /* opaque panel colour, for outlines and sticky headers */
-    --surface:   #15171a;
-    --raised:    #1f2226;
-    --ink:       #f2f4f7;
-    --ink-2:     #b4bac2;
-    --muted:     #8a9099;
-    --grid:      rgba(255, 255, 255, .06);
-    --axis:      rgba(255, 255, 255, .14);
-    --border:    rgba(255, 255, 255, .09);
-    --brand:     #d63d31;              /* track red */
+    color-scheme: light;
+    --page:      #fafaf8;
+    --solid:     #ffffff;              /* opaque panel colour, for outlines and sticky headers */
+    --surface:   #ffffff;
+    --raised:    #ffffff;
+    --soft:      #f1f1ee;
+    --ink:       #111111;
+    --ink-2:     #3b3b38;
+    --muted:     #6b6b66;
+    --grid:      #efefea;
+    --axis:      #dcdcd7;
+    --border:    #ecece8;
+    --brand:     #0f766e;              /* Attunelog teal */
+    --hi:        #c2410c;              /* burnt orange: the highlighted jumper */
     --s1:        var(--brand);
-    --s2:        #7c93b5;              /* second category (e.g. women) */
-    --s3:        #8a9099;
-    --off:       #3a3e45;
+    --s2:        var(--hi);            /* second category (e.g. women) */
+    --s3:        #6b6b66;
+    --off:       #d4d4cf;
     --accent:    var(--brand);
-    --sample-bg: #2b2418;
-    --sample-ink:#e9d6a8;
+    --sample-bg: #fffbeb;
+    --sample-ink:#92400e;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --radius: 14px;
     accent-color: var(--accent);
@@ -174,7 +177,7 @@
   .me-label { fill: var(--ink); font-size: 13px; font-weight: 800; paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
   .legend i.star { width: auto; height: auto; border-radius: 0; font-style: normal; color: var(--ink); font-size: 14px; line-height: 1; }
   .mestats[hidden] { display: none; }
-  .mestats { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--raised); border: 1px solid var(--border); font-size: 14px; }
+  .mestats { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--border); font-size: 14px; }
   .mestats h3 { font-size: 14px; margin: 0 0 6px; }
   .mestats ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   .mestats b { font-variant-numeric: tabular-nums; }
@@ -267,15 +270,15 @@
     .dlg { padding: 16px; }
   }
 
-  /* ================= Graphite theme: flat surfaces, 3D floor, tilt ================= */
+  /* ================= Light theme: hairline cards, 3D floor, tilt ================= */
   html { background: var(--page); }
   body { background: transparent; }
   /* faint drafting grid, fading out towards the bottom */
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px,
-      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px;
+      linear-gradient(rgba(17,17,17,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, rgba(17,17,17,.035) 1px, transparent 1px) 0 0 / 44px 44px;
     -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
             mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
   }
@@ -283,8 +286,8 @@
   body::after {
     content: ""; position: fixed; left: -50%; right: -50%; bottom: -2vh; height: 55vh; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px) 0 0 / 64px 64px,
-      linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px) 0 0 / 64px 64px;
+      linear-gradient(rgba(17,17,17,.10) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, rgba(17,17,17,.10) 1px, transparent 1px) 0 0 / 64px 64px;
     transform: perspective(420px) rotateX(64deg); transform-origin: 50% 100%;
     -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
             mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%);
@@ -298,14 +301,14 @@
   /* flat panels: depth from surface steps and shadow, no glow */
   .card, .takepart {
     background: var(--surface); border-color: var(--border);
-    box-shadow: 0 24px 48px -28px rgba(0,0,0,.9);
+    box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 18px 40px -28px rgba(17,17,17,.18);
   }
 
   /* stat tiles: 3D, numbers lift off the surface on hover */
   .tile {
     position: relative; transform-style: preserve-3d;
     background: var(--surface); border-color: var(--border);
-    box-shadow: 0 16px 28px -18px rgba(0,0,0,.9);
+    box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 14px 26px -20px rgba(17,17,17,.2);
   }
   .tile b {
     font-weight: 400; letter-spacing: -.02em; color: var(--ink);
@@ -316,7 +319,7 @@
   .tile.tilting span { transform: translateZ(10px); }
   .tile::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.07), transparent 55%);
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(15,118,110,.06), transparent 55%);
   }
   .tile.tilting::after { opacity: 1; }
 
@@ -325,8 +328,8 @@
     transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
     transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s;
   }
-  .tilt.tilting { --tz: 8px; transition-duration: .08s; border-color: rgba(255,255,255,.18); }
-  .tile.tilt.tilting { box-shadow: 0 26px 40px -16px rgba(0,0,0,.95); }
+  .tilt.tilting { --tz: 8px; transition-duration: .08s; border-color: #dcdcd7; }
+  .tile.tilt.tilting { box-shadow: 0 24px 36px -18px rgba(17,17,17,.28); }
 
   /* everything rises into place on first load */
   body.intro .tile, body.intro .tabs, body.intro .youbar {
@@ -345,9 +348,9 @@
   /* controls: neutral; the selected tab is a light chip, red stays on the data */
   .tabs { padding-block: 8px; margin-top: -6px; margin-bottom: 8px; }
   .btn { transition: background-color .2s, border-color .2s; }
-  .btn:hover { border-color: rgba(255,255,255,.2); }
-  .btn.primary, .jumper .ig { background: var(--brand); border-color: var(--brand); color: #fff; }
-  .btn.primary:hover { background: #e2483b; }
+  .btn:hover { border-color: #dcdcd7; }
+  .btn.primary, .jumper .ig { background: var(--ink); border-color: var(--ink); color: #fff; border-radius: 999px; }
+  .btn.primary:hover { background: #2b2b29; }
   .legend i.ring { border-color: var(--ink); }
 
   /* chart */
@@ -360,15 +363,16 @@
   .radar { pointer-events: none; }
   .radar .xhair { stroke: var(--ink); stroke-opacity: .3; stroke-dasharray: 2 4; stroke-width: 1; }
   .radar .ping, .radar .lock { fill: none; transform-box: fill-box; transform-origin: center; }
-  .radar .ping { stroke: var(--brand); stroke-width: 1.5px; animation: ping 1.8s ease-out infinite; }
+  .radar .ping { stroke: var(--hi); stroke-width: 1.5px; animation: ping 1.8s ease-out infinite; }
   .radar .lock { stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 5 4; animation: spin 7s linear infinite; }
   @keyframes ping { from { transform: scale(.7); opacity: .9; } to { transform: scale(2.8); opacity: 0; } }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .jumper { background: var(--raised); border-color: rgba(255,255,255,.12); box-shadow: 0 24px 50px rgba(0,0,0,.6); }
+  .jumper { background: #fff; border-color: var(--border); box-shadow: 0 1px 2px rgba(17,17,17,.05), 0 20px 44px -12px rgba(17,17,17,.22); }
   .jumper dd { font-variant-numeric: tabular-nums; }
 
-  .dlg { border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+  .dlg { border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(17,17,17,.25); }
+  .dlg::backdrop { background: rgba(17,17,17,.35); }
 
   /* who made it: quiet grey line, handle in white */
   .eyebrow a, footer a { color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -376,7 +380,7 @@
 
   /* chart depth: dots are lit spheres that cast a shadow on the chart floor (filters built in script) */
   .dot { filter: url(#sphere); transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
-  .dot.hot { filter: url(#sphere-lift); transform: scale(1.35); }
+  .dot.hot { filter: url(#sphere-lift); transform: scale(1.35); fill: var(--hi) !important; }
   /* parallax: on hover the grid and the data drift apart a few pixels, like layers */
   .plot { --px: 0px; --py: 0px; }
   .plot .tick line { transform: translate(calc(var(--px) * -1), calc(var(--py) * -1)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
@@ -396,6 +400,17 @@
     .tilt { transform: none; transition: none; }
     .dot { transition: none; }
   }
+  /* headline: second half in the brand teal; selected tab and units are black pills */
+  h1 .hl { color: var(--brand); }
+  .dot.named { stroke-width: 1.5px; }
+  .dot { stroke: #fff; }
+  h1 { font-weight: 700; letter-spacing: -.03em; }
+  .tab, .btn, .pick button { border-radius: 999px; }
+  .tab[aria-selected="true"], .pick button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .plot .axis-title { fill: var(--muted); font-weight: 500; }
+  .plot .tick text { fill: var(--muted); }
+  .fit { stroke: var(--ink); opacity: .35; }
 </style>
 </head>
 <body>
@@ -410,7 +425,7 @@
         <button type="button" data-units="imperial">ft · lb</button>
       </span>
     </div>
-    <h1>How strong are one-foot jumpers?</h1>
+    <h1>How strong are <span class="hl">one-foot jumpers?</span></h1>
     <p class="lede">Each dot is a jumper. Tap one for their numbers.</p>
   </header>
 
@@ -747,8 +762,8 @@
         .attr("k1", 0).attr("k2", 1).attr("k3", 0.55).attr("k4", 0).attr("result", "lit");
       const mg = f.append("feMerge"); mg.append("feMergeNode").attr("in", "shadow"); mg.append("feMergeNode").attr("in", "lit");
     };
-    make("sphere", 4, 2, 0.6);
-    make("sphere-lift", 10, 3.5, 0.45);
+    make("sphere", 3, 1.8, 0.22);
+    make("sphere-lift", 8, 3.2, 0.2);
   }
   // Parallax: with a mouse over the chart, the grid and the data layer drift apart
   plotEl.addEventListener("pointermove", e => {
@@ -1483,7 +1498,7 @@
   }
 
   // ---------- Story image (1080 × 1920) ----------
-  const DARK = { "var(--s1)": "#d63d31", "var(--s2)": "#7c93b5", "var(--s3)": "#8a9099", "var(--off)": "#3a3e45" };
+  const DARK = { "var(--s1)": "#0f766e", "var(--s2)": "#c2410c", "var(--s3)": "#6b6b66", "var(--off)": "#d4d4cf" };
   const pageUrl = () => (location.origin + location.pathname).replace(/index\.html$/, "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   // ---------- What a story can show ----------
@@ -1560,11 +1575,11 @@
     const text = (t, x, y, font, color, align = "left") => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y); };
     const fit = (t, w, px, minPx, weight) => { let s = px; g.font = F(weight, s); while (s > minPx && g.measureText(t).width > w) g.font = F(weight, --s); return s; };
     const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
-    const INK = "#f2f4f7", INK2 = "#b4bac2", MUTED = "#8a9099", BLUE = "#f2f4f7", CARD = "#15171a", GOLD = "#f2f4f7", RED = "#d63d31";
+    const INK = "#111111", INK2 = "#3b3b38", MUTED = "#6b6b66", BLUE = "#0f766e", CARD = "#ffffff", GOLD = "#111111", RED = "#0f766e", HI = "#c2410c";
 
-    g.fillStyle = "#0b0c0e"; g.fillRect(0, 0, CW, CH);
+    g.fillStyle = "#fafaf8"; g.fillRect(0, 0, CW, CH);
     // blueprint grid, like the page
-    g.save(); g.strokeStyle = "rgba(255,255,255,0.035)"; g.lineWidth = 2;
+    g.save(); g.strokeStyle = "rgba(17,17,17,0.03)"; g.lineWidth = 2;
     for (let gx = 0; gx <= CW; gx += 72) { g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, CH); g.stroke(); }
     for (let gy = 0; gy <= CH; gy += 72) { g.beginPath(); g.moveTo(0, gy); g.lineTo(CW, gy); g.stroke(); }
     g.restore();
@@ -1572,10 +1587,10 @@
     // top of the frame is covered by Instagram's progress bar, so start lower
     let y = 250;
     text("One-foot jumper survey", PAD, y, F(600, 34), MUTED);
-    if (DATA.sample) text("SAMPLE DATA", CW - PAD, y, F(700, 30), "#f5d58a", "right");
+    if (DATA.sample) text("SAMPLE DATA", CW - PAD, y, F(700, 30), "#92400e", "right");
     y += 100;
     text("How strong are", PAD, y, F(800, 88), INK); y += 98;
-    text("one-foot jumpers?", PAD, y, F(800, 88), INK); y += 70;
+    text("one-foot jumpers?", PAD, y, F(800, 88), BLUE); y += 70;
 
     const lenU = v => `${Math.round(conv("len", v))} ${unit("len")}`;
     const line1 = t => { y += 30; text(t, PAD, y, F(600, fit(t, CW - PAD * 2, 46, 28, 600)), INK2); };
@@ -1607,7 +1622,7 @@
     // chart panel: the current view, redrawn crisp at story size
     const L = layout, P = { x: 56, y: 990, w: CW - 112, h: 600 };
     box(P.x, P.y, P.w, P.h, 36); g.fillStyle = CARD; g.fill();
-    g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,0.09)"; g.stroke();
+    g.lineWidth = 2; g.strokeStyle = "#ecece8"; g.stroke();
     const title = $("chart-title").textContent;
     const tpx = fit(title, P.w - 80, 36, 26, 700);
     text(title, P.x + 40, P.y + 64, F(700, tpx), INK);
@@ -1619,12 +1634,12 @@
 
     if (L.laneW) {
       const lx0 = X(L.m.left), lx1 = X(L.m.left + L.laneW);
-      box(lx0, pt - 10, lx1 - lx0, pb - pt + 20, 16); g.fillStyle = "rgba(255,255,255,0.06)"; g.fill();
+      box(lx0, pt - 10, lx1 - lx0, pb - pt + 20, 16); g.fillStyle = "#f4f4f1"; g.fill();
       const short = L.mx.lift.replace("back ", "").replace("power ", "");
       text("No " + short, (lx0 + lx1) / 2, pb + 44, F(600, 24), INK2, "center");
       text("logged", (lx0 + lx1) / 2, pb + 72, F(600, 24), INK2, "center");
     }
-    g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,0.07)";
+    g.lineWidth = 2; g.strokeStyle = "#efefea";
     for (const t of L.y.ticks(6)) {
       const yy = Y(L.y(t)); if (yy < pt - 2 || yy > pb + 2) continue;
       g.beginPath(); g.moveTo(pl, yy); g.lineTo(pr, yy); g.stroke();
@@ -1652,9 +1667,9 @@
       g.beginPath(); g.moveTo(X(L.fit[0]), Y(L.fit[1])); g.lineTo(X(L.fit[2]), Y(L.fit[3])); g.stroke(); g.restore();
     }
     for (const d of order) {
-      const focused = d.p.i === state.focus, col = DARK[colorFor(d.p)] || DARK["var(--s1)"];
+      const focused = d.p.i === state.focus, col = focused ? HI : DARK[colorFor(d.p)] || DARK["var(--s1)"];
       const cx = X(d.cx), cy = Y(d.cy), rr = focused ? 17 : 11;
-      g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 12; g.shadowOffsetX = 4; g.shadowOffsetY = 10;
+      g.save(); g.shadowColor = "rgba(17,17,17,0.2)"; g.shadowBlur = 10; g.shadowOffsetX = 3; g.shadowOffsetY = 7;
       g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2);
       g.fillStyle = col; g.fill(); g.restore();
       const hl = g.createRadialGradient(cx - rr * 0.4, cy - rr * 0.45, 0, cx - rr * 0.4, cy - rr * 0.45, rr * 1.1);
