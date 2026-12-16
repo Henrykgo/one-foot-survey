@@ -370,8 +370,23 @@
 
   .dlg { border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
 
+  /* who made it: quiet grey line, handle in white */
+  .eyebrow a, footer a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .eyebrow a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* chart depth: dots are lit spheres that cast a shadow on the chart floor (filters built in script) */
+  .dot { filter: url(#sphere); transform-box: fill-box; transform-origin: center; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  .dot.hot { filter: url(#sphere-lift); transform: scale(1.35); }
+  /* parallax: on hover the grid and the data drift apart a few pixels, like layers */
+  .plot { --px: 0px; --py: 0px; }
+  .plot .tick line { transform: translate(calc(var(--px) * -1), calc(var(--py) * -1)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .plot g.dots, .plot g.bars, .plot g.ref, .plot g.me, .plot g.radar { transform: translate(var(--px), var(--py)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+
   @media (max-width: 520px) {
     body::after { height: 40vh; }
+    .topline .eyebrow { white-space: normal; line-height: 1.35; }
+    .eyebrow .by { display: block; }
+    .eyebrow .sep { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     body::after { animation: none; }
@@ -379,6 +394,7 @@
     .radar .ping { animation: none; opacity: .7; transform: scale(1.6); }
     body.intro .tile, body.intro .card, body.intro .tabs, body.intro .youbar { animation: none; }
     .tilt { transform: none; transition: none; }
+    .dot { transition: none; }
   }
 </style>
 </head>
@@ -388,7 +404,7 @@
 
   <header>
     <div class="topline">
-      <p class="eyebrow">One-foot jumper survey</p>
+      <p class="eyebrow">One-foot jumper survey<span class="by"><span class="sep"> · </span>by <a href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">@henrykgo</a></span></p>
       <span class="seg" role="group" aria-label="Units">
         <button type="button" data-units="metric">cm · kg</button>
         <button type="button" data-units="imperial">ft · lb</button>
@@ -640,7 +656,9 @@
     DATA = data;
     people = data.people.map((p, i) => ({ ...p, i }));
     $("sample").hidden = !data.sample;
-    $("footer").textContent = `${data.responses} responses · updated ${new Date(data.generated + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`;
+    $("footer").textContent = `${data.responses} responses · updated ${new Date(data.generated + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })} · Made by `;
+    const by = document.createElement("a"); by.href = `https://www.instagram.com/${OWNER_HANDLE}/`; by.target = "_blank"; by.rel = "noopener"; by.textContent = "@" + OWNER_HANDLE;
+    $("footer").append(by);
 
     // tabs
     const tabs = $("tabs");
@@ -709,6 +727,39 @@
     svg.select("g.bars").style("opacity", 0).transition("intro").delay(900).duration(700).style("opacity", 1);
     drawIn(svg.select("line.fit"), 1100);
   }
+  // Dot depth: a soft shadow below and to the right (the dot floats above the chart),
+  // and a highlight from the top left so each dot reads as a small sphere.
+  function addFilters() {
+    if (!svg.select("defs").empty()) return;
+    const defs = svg.insert("defs", ":first-child");
+    const make = (id, drop, blur, alpha) => {
+      const f = defs.append("filter").attr("id", id).attr("x", "-150%").attr("y", "-150%").attr("width", "400%").attr("height", "400%")
+        .attr("color-interpolation-filters", "sRGB");
+      f.append("feGaussianBlur").attr("in", "SourceAlpha").attr("stdDeviation", blur).attr("result", "sb");
+      f.append("feOffset").attr("in", "sb").attr("dx", drop * 0.35).attr("dy", drop).attr("result", "so");
+      f.append("feComponentTransfer").attr("in", "so").attr("result", "shadow").append("feFuncA").attr("type", "linear").attr("slope", alpha);
+      f.append("feGaussianBlur").attr("in", "SourceAlpha").attr("stdDeviation", 1.5).attr("result", "bump");
+      f.append("feSpecularLighting").attr("in", "bump").attr("surfaceScale", 4).attr("specularConstant", 0.9)
+        .attr("specularExponent", 16).attr("lighting-color", "#ffffff").attr("result", "spec")
+        .append("feDistantLight").attr("azimuth", 225).attr("elevation", 45);
+      f.append("feComposite").attr("in", "spec").attr("in2", "SourceAlpha").attr("operator", "in").attr("result", "shine");
+      f.append("feComposite").attr("in", "SourceGraphic").attr("in2", "shine").attr("operator", "arithmetic")
+        .attr("k1", 0).attr("k2", 1).attr("k3", 0.55).attr("k4", 0).attr("result", "lit");
+      const mg = f.append("feMerge"); mg.append("feMergeNode").attr("in", "shadow"); mg.append("feMergeNode").attr("in", "lit");
+    };
+    make("sphere", 4, 2, 0.6);
+    make("sphere-lift", 10, 3.5, 0.45);
+  }
+  // Parallax: with a mouse over the chart, the grid and the data layer drift apart
+  plotEl.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || reduced()) return;
+    const rc = plotEl.getBoundingClientRect();
+    const px = (e.clientX - rc.left) / rc.width - 0.5, py = (e.clientY - rc.top) / rc.height - 0.5;
+    plotEl.style.setProperty("--px", (px * 6).toFixed(2) + "px");
+    plotEl.style.setProperty("--py", (py * 6).toFixed(2) + "px");
+  });
+  plotEl.addEventListener("pointerleave", () => { plotEl.style.removeProperty("--px"); plotEl.style.removeProperty("--py"); });
+
   // A line that draws itself from one end to the other
   function drawIn(line, delay) {
     if (line.empty() || reduced()) return;
@@ -958,6 +1009,7 @@
     scales = { x, y };
     const r = small ? 5 : 5.5;
     const rOf = d => d.p.i === state.focus ? r + 2.5 : d.p.handle ? r + 0.5 : r;
+    addFilters();
     for (const d of all) {
       d.cy = y(d.y);
       d.cx = d.lane ? m.left + laneW / 2 + (rand01(hash("lane:" + d.p.i)) - 0.5) * (laneW - 22) : x(d.x);
@@ -1601,9 +1653,13 @@
     }
     for (const d of order) {
       const focused = d.p.i === state.focus, col = DARK[colorFor(d.p)] || DARK["var(--s1)"];
-      g.save();
-      g.beginPath(); g.arc(X(d.cx), Y(d.cy), focused ? 17 : 11, 0, Math.PI * 2);
+      const cx = X(d.cx), cy = Y(d.cy), rr = focused ? 17 : 11;
+      g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 12; g.shadowOffsetX = 4; g.shadowOffsetY = 10;
+      g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2);
       g.fillStyle = col; g.fill(); g.restore();
+      const hl = g.createRadialGradient(cx - rr * 0.4, cy - rr * 0.45, 0, cx - rr * 0.4, cy - rr * 0.45, rr * 1.1);
+      hl.addColorStop(0, "rgba(255,255,255,0.55)"); hl.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = hl; g.fill();
       g.lineWidth = d.p.handle || focused ? 4 : 3; g.strokeStyle = d.p.handle || focused ? INK : CARD; g.stroke();
     }
     if (L.me) {
