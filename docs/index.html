@@ -208,6 +208,17 @@
   .formerr[hidden] { display: none; }
   @media (max-width: 330px) { .fields { grid-template-columns: 1fr; } }
   .dlg.story { width: min(420px, calc(100% - 24px)); text-align: center; }
+  /* facts: on a jumper's card, and in the Facts panel */
+  /* a small tag by a jumper's best stats: same pink marker as the facts card */
+  .jumper dd .tag, .jumper .who .tag { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 1.5; vertical-align: 1px; color: var(--pink); background: color-mix(in srgb, var(--pink) 9%, transparent); }
+  .jumper .who .tag { margin-left: 8px; margin-right: auto; }
+  .card.quick { padding: 14px 18px; }
+  .card.quick ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .card.quick li { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  /* the numbers: pink like the hero, on a light pink marker; a button when it opens a jumper */
+  .hl { font: inherit; font-weight: 700; color: var(--pink); background: color-mix(in srgb, var(--pink) 9%, transparent); border: 0; border-radius: 6px; padding: 1px 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  button.hl { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pink) 45%, transparent); text-underline-offset: 3px; }
+  button.hl:hover { background: color-mix(in srgb, var(--pink) 16%, transparent); }
   .dlg.story img { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 12px; }
   .dlg.story .row { justify-content: center; }
   .dlg.story .fine { margin-top: 10px; }
@@ -470,6 +481,10 @@
     <button type="button" class="btn primary" id="meBtn">★ Add yourself</button>
     <button type="button" class="btn" id="storyBtn">Share to story</button>
   </div>
+
+  <section class="card quick" aria-label="Quick facts">
+    <ul id="quickList"></ul>
+  </section>
 
   <section class="card wit" aria-labelledby="wit-title">
     <h2 id="wit-title">What it takes</h2>
@@ -1239,6 +1254,7 @@
     } else radar(all.find(s => s.p.i === state.focus));
     if ($("tableDetails").open) renderTable();
     renderWit();
+    renderQuick();
   }
 
   function nearest(evt, radius) {
@@ -1280,9 +1296,11 @@
     if (pin) state.pinned = p.i;
     card.replaceChildren();
 
+    const tags = badges(p);
     const who = document.createElement("div"); who.className = "who";
     const name = document.createElement("span"); name.textContent = p.handle ? "@" + p.handle : "Anonymous jumper";
     who.append(name);
+    if (tags.who) { const t = document.createElement("span"); t.className = "tag"; t.textContent = tags.who; name.after(t); }
     if (pin) {
       const x = document.createElement("button"); x.className = "close"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.textContent = "×";
       x.addEventListener("click", ev => {
@@ -1297,19 +1315,21 @@
     meta.textContent = `${p.sex === "Prefer not to say" ? "Sex not given" : p.sex} · ${sports}`;
 
     const dl = document.createElement("dl");
-    const row = (k, v) => {
+    const row = (k, v, key) => {
       const dt = document.createElement("dt"); dt.textContent = k;
       const dd = document.createElement("dd"); dd.textContent = v ?? "not logged"; if (v == null) dd.className = "none";
+      if (key && tags[key]) { const t = document.createElement("span"); t.className = "tag"; t.textContent = tags[key]; dd.prepend(t); }
       dl.append(dt, dd);
     };
-    row("One-foot vert", p.oneNoIdea ? "no idea" : fmtBand(p.one));
-    row("Two-foot vert", fmtBand(p.two));
-    row("Height", fmtHeight(p.height));
-    row("Body weight", fmtNum("mass", p.weight));
+    row("One-foot vert", p.oneNoIdea ? "no idea" : fmtBand(p.one), "one");
+    row("Two-foot vert", fmtBand(p.two), "two");
+    if (STAT.edge(p) != null) row("Off one vs two", `+${Math.round(conv("len", STAT.edge(p)))} ${unit("len")}`, "edge");
+    row("Height", fmtHeight(p.height), "height");
+    row("Body weight", fmtNum("mass", p.weight), "weight");
     const lift = v => v == null ? null : `${fmtNum("mass", v)} · ${(v / p.weight).toFixed(2)}×`;
-    row("Back squat", lift(p.squat));
-    row("Power clean", lift(p.clean));
-    row("Hang clean", lift(p.hang));
+    row("Back squat", lift(p.squat), "squat");
+    row("Power clean", lift(p.clean), "clean");
+    row("Hang clean", lift(p.hang), "hang");
     card.append(who, meta, dl);
 
     if (p.handle && !pin) {
@@ -1358,6 +1378,86 @@
     svg.selectAll("circle.dot, path.bar").classed("hot", c => c.p.i === p.i || c.p.i === state.focus);
     radar(d);
   }
+  // ---------- Badges on a jumper's card ----------
+  // Small tags, never a low ranking: "#1", "Top 3", "Top 10%", "Top 25%" or "Top half" next to a stat,
+  // plus size tags (3 shortest / tallest / lightest) and "All-rounder". Some jumpers get none.
+  const STAT = {
+    one: q => q.one ? mid(q.one) : null, two: q => q.two ? mid(q.two) : null,
+    squat: q => q.squat ? q.squat / q.weight : null, clean: q => q.clean ? q.clean / q.weight : null,
+    hang: q => q.hang ? q.hang / q.weight : null,
+    edge: q => q.one && q.two && mid(q.one) > mid(q.two) ? mid(q.one) - mid(q.two) : null,
+  };
+  function badges(p) {
+    const ranks = [];
+    for (const [k, f] of Object.entries(STAT)) {
+      const v = f(p); if (v == null) continue;
+      const others = people.filter(q => q.i !== p.i).map(f).filter(x => x != null);
+      if (others.length < 4) continue;
+      const rank = others.filter(x => x > v).length + 1, n = others.length + 1;
+      ranks.push({ k, rank, pct: rank / n });
+    }
+    const label = r => r.rank === 1 ? "#1" : r.rank <= 3 ? "Top 3" : r.pct <= .1 ? "Top 10%" : r.pct <= .25 ? "Top 25%" : r.pct <= .5 ? "Top half" : null;
+    const out = {};
+    for (const r of ranks) if (r.rank <= 3 || r.pct <= .1) out[r.k] = label(r);
+    // plus their best performance tag, if it's in the top half (no tag otherwise: never a low ranking)
+    if (!ranks.some(r => out[r.k]) && ranks.length) {
+      const best = ranks.reduce((a, b) => (b.pct < a.pct ? b : a));
+      if (label(best)) out[best.k] = label(best);
+    }
+    // size: the 3 shortest, tallest and lightest (never "heaviest")
+    const nth = (n, word) => (n === 1 ? "" : n === 2 ? "2nd " : "3rd ") + word;
+    const place = (f, better) => people.filter(q => q.i !== p.i && better(f(q), f(p))).length + 1;
+    const short = place(q => q.height, (a, b) => a < b), tall = place(q => q.height, (a, b) => a > b), light = place(q => q.weight, (a, b) => a < b);
+    if (short <= 3) out.height = nth(short, "shortest"); else if (tall <= 3) out.height = nth(tall, "tallest");
+    if (light <= 3) out.weight = nth(light, "lightest");
+    // jumps high for their size: one-foot vertical as a share of their height
+    if (p.one && !out.one) {
+      const rel = q => q.one ? mid(q.one) / q.height : null, others = people.filter(q => q.i !== p.i).map(rel).filter(x => x != null);
+      const r = others.filter(x => x > rel(p)).length + 1;
+      if (r <= 3) out.one = r === 1 ? "#1 for height" : "Top 3 for height";
+    }
+    // all-rounder: logged all three lifts and in the top half of each
+    if (["squat", "clean", "hang"].every(k => ranks.some(r => r.k === k && r.pct <= .5))) out.who = "All-rounder";
+    for (const k in out) if (out[k]) out[k] = out[k][0].toUpperCase() + out[k].slice(1);
+    return out;
+  }
+
+  // Quick facts: a few survey highlights. Numbers are highlighted like the hero; a person is only named
+  // (and the number becomes a link to their dot) when they're the best at something, never the worst.
+  function renderQuick() {
+    const ul = $("quickList"); ul.replaceChildren();
+    const N = people.length;
+    const hl = (text, p) => {
+      const el = document.createElement(p ? "button" : "span");
+      el.className = "hl"; el.textContent = text;
+      if (p) {
+        el.type = "button"; el.title = "Show this jumper";
+        el.addEventListener("click", () => { state.focus = p.i; render(); writeHash();
+          const d = rendered.find(r => r.p.i === p.i); $("plot").scrollIntoView({ block: "center", behavior: "smooth" }); if (d) showCard(d, true); });
+      }
+      return el;
+    };
+    const line = (...parts) => { const li = document.createElement("li"); li.append(...parts); ul.append(li); };
+
+    const both = people.filter(p => p.one && p.two), oneDom = both.filter(p => mid(p.one) > mid(p.two));
+    if (both.length) line(hl(`${oneDom.length} of ${both.length}`), " jump higher off one foot than off two");
+    if (oneDom.length) {
+      const big = oneDom.reduce((a, b) => (mid(b.one) - mid(b.two) > mid(a.one) - mid(a.two) ? b : a));
+      line("Biggest one-foot edge: ", hl(`+${Math.round(conv("len", mid(big.one) - mid(big.two)))} ${unit("len")}`, big), " over two feet");
+    }
+    const sq = people.filter(p => p.squat);
+    if (sq.length >= 5) {
+      const best = sq.reduce((a, b) => (b.squat / b.weight > a.squat / a.weight ? b : a));
+      line("Strongest squat: ", hl(`${(best.squat / best.weight).toFixed(2)}× body weight`, best));
+    }
+    // a short jumper jumping high is a compliment, but it isn't "best" at anything, so no name or link
+    const short = people.filter(p => p.one && p.height <= d3.quantile(people.map(q => q.height).sort(d3.ascending), 0.25));
+    if (short.length) {
+      const top = short.reduce((a, b) => (mid(b.one) > mid(a.one) ? b : a));
+      line("Under ", hl(fmtHeight(d3.max(short, p => p.height))), " tall and still up to ", hl(fmtBand(top.one)), " off one foot");
+    }
+  }
+
   function hideCard() {
     state.pinned = null; card.hidden = true;
     svg.selectAll("circle.dot, path.bar").classed("hot", c => c.p.i === state.focus);
