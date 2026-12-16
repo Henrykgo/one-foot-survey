@@ -273,18 +273,17 @@
     .dlg { padding: 16px; }
   }
 
-  /* ================= Light theme: hairline cards, faint grid, tilt ================= */
+  /* ================= Light theme: hairline cards, textured page, tilt ================= */
   html { background: var(--page); }
   body { background: transparent; }
-  /* faint drafting grid, fading out towards the bottom */
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      linear-gradient(rgba(17,17,17,.035) 1px, transparent 1px) 0 0 / 44px 44px,
-      linear-gradient(90deg, rgba(17,17,17,.035) 1px, transparent 1px) 0 0 / 44px 44px;
-    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
-            mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
-  }
+  /* texture instead of a plain white page: faint sport icons (sprint, hurdles, high/long/triple jump, basketball,
+     volleyball, football, tennis, field hockey), a fine grain and a soft concrete mottle,
+     drifting slightly as you scroll (script at the end); cards are a touch see-through so it shows */
+  html { background: #f3f1ec; }
+  .tex { position: fixed; inset: -10vh 0; z-index: -1; pointer-events: none; will-change: background-position;
+         background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22560%22%20height%3D%22560%22%3E%3Cg%20opacity%3D%22.065%22%3E%3Cg%20transform%3D%22translate%2840%2040%29%20rotate%28-6%2032%2032%29%20scale%280.9%29%22%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M36%2016%20L29%2032%20M35%2018%20L44%2024%20L48%2018%20M35%2018%20L25%2022%20L20%2016%20M29%2032%20L39%2039%20L36%2052%20M29%2032%20L20%2042%20L11%2044%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M6%2058%20H58%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28220%2020%29%20rotate%285%2032%2032%29%20scale%280.8%29%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M29%2016%20L25%2031%20M28%2018%20L38%2022%20M28%2018%20L19%2024%20M25%2031%20L44%2030%20M25%2031%20L15%2036%20L17%2046%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M40%2058%20V40%20H58%20V58%20M40%2046%20H58%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28400%2060%29%20rotate%28-4%2032%2032%29%20scale%280.95%29%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2240%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M16%2036%20Q30%2014%2046%2028%20M20%2034%20L14%2050%20M46%2028%20L54%2040%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M4%2046%20H60%20M6%2046%20V60%20M58%2046%20V60%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28110%20180%29%20rotate%287%2032%2032%29%20scale%280.85%29%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2210%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2017%20L24%2031%20M27%2019%20L18%2012%20M27%2019%20L19%2025%20M24%2031%20L40%2035%20L48%2033%20M24%2031%20L38%2042%20L47%2042%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M6%2056%20H60%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2260%22%20r%3D%221.6%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2260%22%20r%3D%221.6%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2260%22%20r%3D%221.6%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28300%20170%29%20rotate%28-8%2032%2032%29%20scale%280.9%29%22%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%228%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M32%2015%20L29%2030%20M31%2017%20L41%2020%20M31%2017%20L21%2025%20M29%2030%20L31%2043%20L27%2055%20M29%2030%20L41%2033%20L39%2043%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cellipse%20cx%3D%228%22%20cy%3D%2260%22%20rx%3D%223.2%22%20ry%3D%221.6%22%20fill%3D%22%23111%22/%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2260%22%20rx%3D%223.2%22%20ry%3D%221.6%22%20fill%3D%22%23111%22/%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2260%22%20rx%3D%223.2%22%20ry%3D%221.6%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28470%20230%29%20rotate%284%2032%2032%29%20scale%280.8%29%22%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2218%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M27%2025%20L25%2040%20M27%2026%20L38%2012%20M27%2026%20L18%2033%20M25%2040%20L32%2049%20L28%2059%20M25%2040%20L18%2050%20L21%2059%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M42%206%20H58%20M58%200%20V14%20M44%206%20L46%2014%20M50%206%20L50%2014%20M56%206%20L54%2014%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%229%22%20r%3D%224%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2830%20330%29%20rotate%283%2032%2032%29%20scale%280.95%29%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2218%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M24%2025%20L22%2040%20M24%2027%20L34%2013%20M24%2027%20L15%2031%20M22%2040%20L28%2050%20L25%2059%20M22%2040%20L15%2049%20L18%2058%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M48%2024%20V60%20M44%2024%20H60%20M44%2032%20H60%20M44%2040%20H60%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%228%22%20r%3D%224.5%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28200%20320%29%20rotate%28-5%2032%2032%29%20scale%280.85%29%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%229%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M22%2016%20L24%2032%20M22%2018%20L12%2024%20M22%2018%20L32%2022%20M24%2032%20L20%2045%20L18%2057%20M24%2032%20L37%2038%20L43%2047%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2252%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28370%20380%29%20rotate%288%2032%2032%29%20scale%280.9%29%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2216%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2023%20L28%2039%20M28%2025%20L34%2012%20L36%204%20M28%2025%20L20%2032%20M28%2039%20L34%2050%20L32%2059%20M28%2039%20L22%2050%20L24%2059%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M34%204%20Q36%20-4%2042%20-1%20Q46%203%2038%208%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%224%22%20r%3D%222.8%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28120%20460%29%20rotate%28-3%2032%2032%29%20scale%280.8%29%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212%22%20r%3D%225%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M25%2019%20L33%2033%20M26%2021%20L36%2030%20M26%2021%20L18%2028%20M33%2033%20L30%2046%20L26%2058%20M33%2033%20L42%2044%20L44%2056%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M36%2030%20L46%2052%20Q48%2057%2053%2055%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2258%22%20r%3D%222.6%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27><filter id=%27n%27><feTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%273%27 seed=%273%27 stitchTiles=%27stitch%27/><feColorMatrix values=%270 0 0 0 .1  0 0 0 0 .09  0 0 0 0 .08  0 0 0 0.16 0%27/></filter><rect width=%27300%27 height=%27300%27 filter=%27url(%23n)%27/></svg>"), url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27><filter id=%27n%27><feTurbulence type=%27fractalNoise%27 baseFrequency=%27.012%27 numOctaves=%273%27 seed=%278%27 stitchTiles=%27stitch%27/><feColorMatrix values=%270 0 0 0 .1  0 0 0 0 .09  0 0 0 0 .08  0 0 0 0.22 0%27/></filter><rect width=%27300%27 height=%27300%27 filter=%27url(%23n)%27/></svg>");
+         background-size: 560px 560px, 300px 300px, 900px 900px; }
+  .card, .tile, .takepart, .tab:not([aria-selected="true"]), .youbar .btn:not(.primary) { background-color: rgba(255,255,255,.82) !important; }
 
   header .eyebrow { color: var(--muted); letter-spacing: .02em; text-transform: none; font-size: 14px; }
   h1 { color: var(--ink); }
@@ -392,7 +391,8 @@
   .eyebrow .pill { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e9e7e2;
     border-radius: 999px; padding: 6px 14px; font: 400 13px/1.2 var(--mono); color: #43413e; letter-spacing: 0; text-transform: none; white-space: nowrap; }
   .eyebrow .pill a { color: var(--ink); font-weight: 600; }
-  .eyebrow .pill .x { color: #a3a09a; }
+  .eyebrow .pill .div { width: 1px; height: 13px; background: #dcdad4; }
+  .topline .seg { flex: none; }   /* the units switch never gets squeezed */
   @media (max-width: 520px) { .eyebrow .pill { font-size: 12px; gap: 6px; padding: 6px 11px; } .eyebrow .long { display: none; } }
   /* Steps 4+5: one hero, the median vertical, on a white card with a jumper blurred behind it */
   .tile.hero { background: #fff; border-color: #eee2e8; overflow: hidden; }
@@ -425,12 +425,13 @@
 </style>
 </head>
 <body>
+<div class="tex" aria-hidden="true"></div>
 <div class="wrap">
   <div class="sample" id="sample" hidden><strong>Sample data.</strong> These are made-up answers to preview the page. Real results are coming once enough jumpers have answered.</div>
 
   <header>
     <div class="topline">
-      <p class="eyebrow"><span class="pill"><a href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">@henrykgo</a><span class="x">×</span>one-foot <span class="long">jumper </span>survey<span class="long"><span class="x"> · </span><span id="pillCount"></span></span></span></p>
+      <p class="eyebrow"><span class="pill"><a href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">@henrykgo</a><span class="div" aria-hidden="true"></span>One-foot <span class="long">jumper </span>survey</span></p>
       <span class="seg" role="group" aria-label="Units">
         <button type="button" data-units="metric">cm · kg</button>
         <button type="button" data-units="imperial">ft · lb</button>
@@ -683,7 +684,6 @@
     DATA = data;
     people = data.people.map((p, i) => ({ ...p, i }));
     $("sample").hidden = !data.sample;
-    $("pillCount").textContent = `${data.people.length} jumpers`;
     $("footer").textContent = `${data.responses} responses · updated ${new Date(data.generated + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })} · Made by `;
     const by = document.createElement("a"); by.href = `https://www.instagram.com/${OWNER_HANDLE}/`; by.target = "_blank"; by.rel = "noopener"; by.textContent = "@" + OWNER_HANDLE;
     $("footer").append(by);
@@ -1771,6 +1771,15 @@
     return c;
   }
 
+})();
+</script>
+<script>
+// the texture (icons, grain, mottle) drifts a little slower than the page, each layer at its own speed
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const t = document.querySelector(".tex"); let f = 0;
+  const go = () => { f = 0; t.style.backgroundPosition = `0 ${(-scrollY * 0.1).toFixed(1)}px, 0 ${(-scrollY * 0.15).toFixed(1)}px, 0 ${(-scrollY * 0.05).toFixed(1)}px`; };
+  addEventListener("scroll", () => { if (!f) f = requestAnimationFrame(go); }, { passive: true });
 })();
 </script>
 </body>
