@@ -26,7 +26,7 @@
     --grid:      #edece8;
     --axis:      #d8d7d1;
     --border:    #e8e7e2;
-    --pink:      #f0418f;              /* the Instagram #FF5DA2, one step deeper so it reads on white */
+    --pink:      #d6246e;              /* a deeper take on the Instagram #FF5DA2: reads on white, less candy */
     --brand:     #3a3a3a;              /* graphite: the data dots */
     --hi:        var(--pink);          /* the jumper you tap */
     --s1:        var(--brand);
@@ -820,13 +820,12 @@
       .transition("draw").delay(delay).duration(900).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
       .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
   }
-  // Radar lock on one dot: dashed crosshairs to both axes, a spinning ring, a ping, and their jump arc
+  // Radar lock on one dot: a dashed line to the height axis (no line down: dots are nudged sideways when they'd overlap), a spinning ring, a ping, and their jump arc
   function radar(d) {
     let g = svg.select("g.radar"); if (g.empty()) g = svg.append("g").attr("class", "radar");
     g.raise().selectAll("*").remove();
     if (!d || !layout) return;
     const L = layout;
-    g.append("line").attr("class", "xhair").attr("x1", d.cx).attr("y1", d.cy).attr("x2", d.cx).attr("y2", L.H - L.m.bottom);
     g.append("line").attr("class", "xhair").attr("x1", d.cx).attr("y1", d.cy).attr("x2", L.m.left).attr("y2", d.cy);
     for (const k of [0, 0.9]) g.append("circle").attr("class", "ping").attr("cx", d.cx).attr("cy", d.cy).attr("r", 9).style("animation-delay", k + "s");
     g.append("circle").attr("class", "lock").attr("cx", d.cx).attr("cy", d.cy).attr("r", 13);
@@ -890,7 +889,7 @@
   // sequence: takeoff, rise and peak along one arc · chart: a mini version of the scatter chart
   const HERO_BACK = window.HERO_BACK || "arcjumper";
   function heroBackdrop(tile, ones) {
-    const PINK = "#f0418f", GRAPH = "#3a3a3a";
+    const PINK = getComputedStyle(document.documentElement).getPropertyValue("--pink").trim() || "#d6246e", GRAPH = "#3a3a3a";
     const g = d3.select(tile).append("svg").attr("class", "heroback " + HERO_BACK).attr("viewBox", "0 0 160 90").attr("preserveAspectRatio", "xMaxYMid meet").attr("aria-hidden", "true");
     const med = d3.median(ones);
     if (HERO_BACK === "cloud") {
@@ -1703,7 +1702,8 @@
     const text = (t, x, y, font, color, align = "left") => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y); };
     const fit = (t, w, px, minPx, weight) => { let s = px; g.font = F(weight, s); while (s > minPx && g.measureText(t).width > w) g.font = F(weight, --s); return s; };
     const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
-    const INK = "#111111", INK2 = "#3b3b38", MUTED = "#6b6b66", BLUE = "#f0418f", CARD = "#ffffff", GOLD = "#111111", RED = "#111111", HI = "#f0418f";
+    const PINKC = getComputedStyle(document.documentElement).getPropertyValue("--pink").trim() || "#d6246e";
+    const INK = "#111111", INK2 = "#3b3b38", MUTED = "#6b6b66", BLUE = PINKC, CARD = "#ffffff", GOLD = "#111111", RED = "#111111", HI = PINKC;
 
     g.fillStyle = "#f7f6f3"; g.fillRect(0, 0, CW, CH);
     // blueprint grid, like the page
@@ -1714,7 +1714,14 @@
 
     // top of the frame is covered by Instagram's progress bar, so start lower
     let y = 250;
-    text("One-foot jumper survey", PAD, y, F(600, 34), MUTED);
+    {   // the pill badge, like the page: "@henrykgo × one-foot jumper survey"
+      const M = px => `${px}px ui-monospace, "SF Mono", Menlo, monospace`;
+      const parts = [[`@${OWNER_HANDLE}`, INK, `600 ${M(30)}`], [" × ", "#a3a09a", M(30)], ["one-foot jumper survey", "#43413e", M(30)]];
+      let w = 0; for (const [t, , f] of parts) { g.font = f; w += g.measureText(t).width; }
+      box(PAD, y - 44, w + 56, 64, 32); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#e9e7e2"; g.stroke();
+      let x = PAD + 28; g.textAlign = "left";
+      for (const [t, c, f] of parts) { g.font = f; g.fillStyle = c; g.fillText(t, x, y); x += g.measureText(t).width; }
+    }
     if (DATA.sample) text("SAMPLE DATA", CW - PAD, y, F(700, 30), "#92400e", "right");
     y += 100;
     const D = px => `900 ${px}px "Arial Black", "Arial Bold", system-ui, sans-serif`;
@@ -1723,7 +1730,18 @@
 
     const lenU = v => `${Math.round(conv("len", v))} ${unit("len")}`;
     const line1 = t => { y += 30; text(t, PAD, y, F(600, fit(t, CW - PAD * 2, 46, 28, 600)), INK2); };
-    const bigLine = (t, px = 210) => { y += 215; let s2 = px; g.font = D(s2); while (s2 > 90 && g.measureText(t).width > CW - PAD * 2 + 8) g.font = D(--s2); text(t, PAD - 8, y, D(s2), HI); };
+    const jumper = (baseY) => {
+      const cx = CW - PAD - 150, cy = baseY - 175, k = 2.1;   // top right, above the number, so it never covers it
+      g.save(); g.translate(cx - 80 * k, cy - 60 * k); g.scale(k, k);
+      if ("filter" in g) g.filter = "blur(3px)";
+      g.globalAlpha = 0.4; g.strokeStyle = HI; g.fillStyle = HI; g.lineCap = "round"; g.lineJoin = "round";
+      g.lineWidth = 5; g.setLineDash([2, 10]); g.stroke(new Path2D("M8 92 Q78 -20 148 92")); g.setLineDash([]);
+      g.translate(80, 46); g.scale(0.78, 0.78); g.lineWidth = 8;
+      for (const d of ["M4 -24 L-2 0", "M3 -20 L16 -46", "M2 -19 L-12 -10", "M-2 0 L12 6 L8 22", "M-2 0 L-8 18 L-20 30"]) g.stroke(new Path2D(d));
+      g.beginPath(); g.arc(6, -34, 8, 0, Math.PI * 2); g.fill();
+      g.restore();
+    };
+    const bigLine = (t, px = 210) => { y += 215; let s2 = px; g.font = D(s2); while (s2 > 90 && g.measureText(t).width > CW - PAD * 2 + 8) g.font = D(--s2); jumper(y); text(t, PAD - 8, y, D(s2), HI); };
     const line3 = t => { y += 70; text(t, PAD, y, F(600, fit(t, CW - PAD * 2, 46, 28, 600)), INK2); };
     const line4 = t => { y += 66; text(t, PAD, y, F(650, fit(t, CW - PAD * 2, 38, 26, 650)), INK); };
     if (sub && sub.isMe) {
@@ -1743,7 +1761,7 @@
     } else {
       const ones = people.filter(p => p.one).map(p => mid(p.one));
       y += 30; text("Median one-foot vertical", PAD, y, F(600, 46), INK2);
-      y += 215; text(`≈${lenU(d3.median(ones))}`, PAD - 8, y, D(190), HI);
+      y += 215; jumper(y); text(`≈${lenU(d3.median(ones))}`, PAD - 8, y, D(190), HI);
       y += 70; text(`across ${people.length} jumpers`, PAD, y, F(600, 46), INK2);
       y += 66; text("Where do you land? Add yourself on the page.", PAD, y, F(650, 38), INK);
     }
