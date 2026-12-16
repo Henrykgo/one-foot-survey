@@ -106,10 +106,13 @@
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .legend i.bar { width: 3px; height: 14px; border-radius: 2px; background: var(--s1); opacity: .45; }
-  .bar { fill: none; stroke-width: 2px; stroke-linecap: round; opacity: .32; transition: opacity .15s; }
-  .bar.open { stroke-dasharray: 2 4; }
-  .bar.hot { opacity: .95; stroke-width: 3px; }
-  .bar.dim { opacity: .08; }
+  /* a jumper's answer range shows only when you hover or tap them, so more answers don't mean more clutter */
+  .bar { fill: none; stroke-width: 3px; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+  .bar.hot { opacity: .9; }
+  /* ▲ above a dot: they picked the top answer ("48 in or more"); ▼ below: the lowest ("under …") */
+  .cap { stroke: var(--page); stroke-width: 1px; transition: opacity .15s; }
+  .cap.dim { opacity: .2; }
+  .legend i.caret { width: auto; height: auto; border-radius: 0; background: none; font-style: normal; font-size: 11px; line-height: 1; color: var(--ink-2); }
   .legend i.ring { background: transparent; border: 2px solid var(--ink); width: 12px; height: 12px; }
 
   .plot { position: relative; touch-action: manipulation; }
@@ -496,7 +499,7 @@
   <details class="notes">
     <summary>How to read this</summary>
     <ul>
-      <li>Verticals were answered as ranges (5 cm or 2 in). Dots sit mid-range; the faint line is the full range.</li>
+      <li>Verticals were answered as ranges (5 cm or 2 in). Dots sit mid-range; tap one to see its full range. ▲ means they picked the top answer (48 in / about 122 cm or more), ▼ the lowest (under 60 cm).</li>
       <li>Lifts are divided by body weight. People who didn't log a lift sit in the left column.</li>
       <li>The trend line is the best straight-line fit. With this few jumpers, treat it as a rough guide.</li>
       <li>Self-reported all-time bests, ages 18+.</li>
@@ -990,7 +993,10 @@
       item("", "var(--off)", `Didn't (${shown.length - n})`);
     }
     item("ring", "", "Named");
-    if (ranges) item("bar", "", "Answer range");
+    if (ranges) item("bar", "", "Answer range: tap a dot");
+    const caps = new Set(shown.flatMap(d => d.caps || []));
+    if (caps.has("up") || caps.has("right")) { item("caret", "", "Top answer, or more"); el.lastChild.firstChild.textContent = caps.has("up") ? "▲" : "▶"; }
+    if (caps.has("down") || caps.has("left")) { item("caret", "", "Lowest answer, or less"); el.lastChild.firstChild.textContent = caps.has("down") ? "▼" : "◀"; }
     if (fit) item("fit", "", "Trend");
     if (meD) item("star", "", "You");
   }
@@ -1058,7 +1064,7 @@
       for (const d of shown) { sxy += (d.x - mX) * (d.y - mY); sxx += (d.x - mX) ** 2; }
       if (sxx > 0) { const b = sxy / sxx; fitAB = { a: mY - b * mX, b, x0: d3.min(shown, d => d.x), x1: d3.max(shown, d => d.x) }; }
     }
-    renderLegend(all, meD, !!(mx.band || my.band), !!fitAB);
+
 
     // layout
     lastW = plotEl.clientWidth;
@@ -1108,6 +1114,10 @@
       d.segs = segs;
       d.bar = segs.map(([x1, y1, x2, y2]) => `M${x1},${y1}L${x2},${y2}`).join("");
       d.barOpen = !!((yb && yb.open) || (xb && xb.open));
+      // open-ended answers get a small triangle pointing the way the answer is open
+      d.caps = [];
+      if (yb && yb.open) d.caps.push(yb.label.startsWith("Under") ? "down" : "up");
+      if (xb && xb.open) d.caps.push(xb.label.startsWith("Under") ? "left" : "right");
     }
 
     const t = svg.transition().duration(animate && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 450 : 0);
@@ -1194,6 +1204,17 @@
       .transition(t)
       .attr("cx", d => d.cx).attr("cy", d => d.cy)
       .attr("r", rOf);
+
+    renderLegend(all, meD, !!(mx.band || my.band), !!fitAB);   // after the caps are worked out, so the legend can list them
+    let gc = svg.select("g.caps"); if (gc.empty()) gc = svg.insert("g", "g.me").attr("class", "caps");
+    const CAP = { up: [0, -1, 0], down: [0, 1, 180], right: [1, 0, 90], left: [-1, 0, -90] };
+    gc.selectAll("path")
+      .data(all.flatMap(d => d.caps.map(dir => ({ d, dir }))), c => c.d.p.i + c.dir)
+      .join(enter => enter.append("path").attr("class", "cap").attr("d", "M0,-4.5L4.5,3.5L-4.5,3.5Z"), update => update, exit => exit.remove())
+      .classed("dim", c => state.focus != null && c.d.p.i !== state.focus)
+      .style("fill", c => colorFor(c.d.p))
+      .transition(t)
+      .attr("transform", c => { const [ux, uy, rot] = CAP[c.dir], k = rOf(c.d) + 7; return `translate(${c.d.cx + ux * k},${c.d.cy + uy * k}) rotate(${rot})`; });
 
     let gm = svg.select("g.me"); if (gm.empty()) gm = svg.append("g").attr("class", "me");
     gm.selectAll("*").remove();
@@ -1736,7 +1757,6 @@
     g.save(); g.globalAlpha = 0.4; g.lineWidth = 4; g.lineCap = "round";
     for (const d of order) for (const [x1, y1, x2, y2] of d.segs || []) {
       g.strokeStyle = DARK[colorFor(d.p)] || DARK["var(--s1)"];
-      g.setLineDash(d.barOpen ? [4, 10] : []);
       g.beginPath(); g.moveTo(X(x1), Y(y1)); g.lineTo(X(x2), Y(y2)); g.stroke();
     }
     g.restore();
