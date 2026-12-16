@@ -425,9 +425,6 @@
   .heroback.numeral { filter: blur(3px); opacity: .16; }
   .heroback.jumper, .heroback.arcjumper, .heroback.dunk, .heroback.flop, .heroback.sequence { filter: blur(2.4px); opacity: .42; }
   .heroback.chart { filter: blur(1.1px); opacity: .5; }
-  /* Step 6: the jump arc, drawn for the jumper you tap */
-  .radar .jump { fill: none; stroke: var(--pink); stroke-width: 2px; stroke-linecap: round; }
-  .radar .takeoff { fill: var(--pink); }
   @media (max-width: 520px) {
     /* phones: the hero gets its own row so it stays the biggest thing; the other three sit under it */
     .tiles { grid-template-columns: repeat(3, 1fr); }
@@ -820,7 +817,7 @@
       .transition("draw").delay(delay).duration(900).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
       .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
   }
-  // Radar lock on one dot: a dashed line to the height axis (no line down: dots are nudged sideways when they'd overlap), a spinning ring, a ping, and their jump arc
+  // Radar lock on one dot: a dashed line to the height axis (no line down: dots are nudged sideways when they'd overlap), a spinning ring, and a ping
   function radar(d) {
     let g = svg.select("g.radar"); if (g.empty()) g = svg.append("g").attr("class", "radar");
     g.raise().selectAll("*").remove();
@@ -829,17 +826,6 @@
     g.append("line").attr("class", "xhair").attr("x1", d.cx).attr("y1", d.cy).attr("x2", L.m.left).attr("y2", d.cy);
     for (const k of [0, 0.9]) g.append("circle").attr("class", "ping").attr("cx", d.cx).attr("cy", d.cy).attr("r", 9).style("animation-delay", k + "s");
     g.append("circle").attr("class", "lock").attr("cx", d.cx).attr("cy", d.cy).attr("r", 13);
-    // the jump: a parabola from the floor with its peak at the dot (its height is their vertical)
-    const floor = L.H - L.m.bottom, w = Math.min(120, Math.max(36, (floor - d.cy) * 0.6));
-    const x0 = Math.max(L.m.left, d.cx - w);
-    const arc = g.insert("path", ":first-child").attr("class", "jump")
-      .attr("d", `M${x0},${floor} Q${(x0 + d.cx) / 2},${d.cy} ${d.cx},${d.cy}`);
-    g.insert("circle", ":first-child").attr("class", "takeoff").attr("cx", x0).attr("cy", floor).attr("r", 3);
-    if (!reduced()) {
-      const len = arc.node().getTotalLength();
-      arc.attr("stroke-dasharray", len).attr("stroke-dashoffset", len)
-        .transition().duration(520).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0);
-    }
   }
 
   // A personal link (#j=handle) opens with that jumper highlighted and their card open.
