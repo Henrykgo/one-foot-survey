@@ -74,6 +74,10 @@
     scroll-snap-type: x proximity;
   }
   .tabs::-webkit-scrollbar { display: none; }
+  /* a soft fade at the edge says "there are more tabs this way" */
+  .tabs.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+  .tabs.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 48px), transparent); }
+  .tabs.more-l:not(.more-r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
   .tab {
     flex: none; scroll-snap-align: start;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-2);
@@ -234,6 +238,7 @@
   .youlinks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
   .youlinks a, .youlinks button { font: inherit; color: var(--ink); font-weight: 650; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .card.wit { margin-top: 16px; }
+  @media (max-width: 520px) { .wit-pick select { display: block; width: 100%; margin-top: 6px; min-height: 40px; } }
   .wit-pick { display: block; font-size: 14px; color: var(--ink-2); margin: 6px 0 10px; }
   .wit-pick select { font: inherit; font-weight: 650; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px; }
   .wit-table td:not(:first-child), .wit-table th:not(:first-child) { text-align: right; }
@@ -245,7 +250,7 @@
   .notes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
   .fit { fill: none; stroke: var(--ink); stroke-width: 2px; opacity: .5; stroke-linecap: round; }
   .legend i.fit { width: 14px; height: 2px; border-radius: 1px; background: var(--ink); opacity: .5; }
-  .controls { margin-top: 4px; }
+  .card .controls { margin: 10px 0 2px; padding: 10px 4px 0; border-top: 1px solid var(--border); }
   /* phones: tighter frame so the chart gets the width */
   @media (max-width: 520px) {
     .wrap { padding: 20px 12px 40px; }
@@ -258,7 +263,11 @@
     .tabs { margin: 0 -12px 10px; padding-inline: 12px; }
     .card { padding: 12px 8px 10px; border-radius: 12px; }
     .card h2 { font-size: 16px; padding: 0 4px; }
-    .legend { padding: 0 4px; font-size: 12px; gap: 4px 12px; }
+    .legend { padding: 0 4px; font-size: 12px; gap: 4px 8px; }
+    .card .controls { gap: 8px 12px; }
+    .card .controls select { max-width: 150px; }
+    .card .controls label:has(#find) { flex: 1 1 100%; }
+    .card .controls #find { flex: 1; }
     .count, .compare { padding: 0 4px; }
     .youbar { margin-top: 14px; }
     .youbar .btn { flex: 1; }
@@ -268,6 +277,12 @@
   footer { color: var(--muted); font-size: 13px; margin-top: 6px; }
   .optout { color: var(--ink-2); font-size: 13px; margin: 24px 0 0; }
   .optout a { color: inherit; font-weight: 650; }
+  @media (pointer: coarse), (max-width: 520px) {
+    .eyebrow .pill a, .plug a, footer a, .optout a, .card.quick button.hl { position: relative; }
+    .eyebrow .pill a::after, .plug a::after, footer a::after, .optout a::after, .card.quick button.hl::after { content: ""; position: absolute; inset: -12px -6px; }
+    .optout { line-height: 1.5; }
+    .card.quick li { line-height: 1.6; }
+  }
   .err { color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
   /* Phones and other touch screens: everything tappable is at least ~40px tall */
   @media (pointer: coarse), (max-width: 520px) {
@@ -277,7 +292,6 @@
     .controls label:has(input[type="checkbox"]) { min-height: 40px; }
     .controls input[type="checkbox"] { width: 20px; height: 20px; }
     details > summary { padding: 10px 0; }
-    .optout a { display: inline-block; padding: 10px 0; }
     .jumper .close { min-width: 40px; min-height: 40px; margin: -10px -10px -10px 0; font-size: 24px; }
     .jumper .youlinks button { padding: 10px 0; }
     .pick { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; margin: 0 -16px 10px; padding: 0 16px; }
@@ -452,6 +466,22 @@
     </div>
     <p class="compare" id="compare" hidden></p>
     <p class="count" id="count"></p>
+    <div class="controls">
+      <label>Colour <select id="colorSel">
+        <option value="none">One colour</option>
+        <option value="sex">Sex</option>
+        <optgroup label="Has played">
+          <option value="sport:Basketball">Basketball</option>
+          <option value="sport:Volleyball">Volleyball</option>
+          <option value="sport:High jump">High jump</option>
+          <option value="sport:Long jump or triple jump">Long or triple jump</option>
+          <option value="sport:Dunking">Dunking</option>
+        </optgroup>
+      </select></label>
+      <label><input type="checkbox" id="namedOnly"> Named only</label>
+      <label>Find <input type="search" id="find" list="handles" placeholder="@handle" autocomplete="off" spellcheck="false"></label>
+      <datalist id="handles"></datalist>
+    </div>
     <div class="mestats" id="mestats" hidden></div>
   </section>
 
@@ -466,28 +496,11 @@
 
   <section class="card wit" aria-labelledby="wit-title">
     <h2 id="wit-title">What it takes</h2>
-    <label class="wit-pick">Jumpers who <select id="witSel"></select>, compared with the rest</label>
+    <label class="wit-pick">Jumpers who <select id="witSel"></select></label>
     <div class="tablewrap"><table class="wit-table" id="witTable"></table></div>
     <p class="fine">Medians of self-reported bests. Small groups, so treat it as a rough guide.</p>
     <p class="fine plug">Train and play sport? <a href="https://attunelog.app" target="_blank" rel="noopener">AttuneLog</a> shows how your week loads each joint.</p>
   </section>
-
-  <div class="controls">
-    <label>Colour <select id="colorSel">
-      <option value="none">One colour</option>
-      <option value="sex">Sex</option>
-      <optgroup label="Has played">
-        <option value="sport:Basketball">Basketball</option>
-        <option value="sport:Volleyball">Volleyball</option>
-        <option value="sport:High jump">High jump</option>
-        <option value="sport:Long jump or triple jump">Long or triple jump</option>
-        <option value="sport:Dunking">Dunking</option>
-      </optgroup>
-    </select></label>
-    <label><input type="checkbox" id="namedOnly"> Named only</label>
-    <label>Find <input type="search" id="find" list="handles" placeholder="@handle" autocomplete="off" spellcheck="false"></label>
-    <datalist id="handles"></datalist>
-  </div>
 
   <details class="notes">
     <summary>How to read this</summary>
@@ -632,6 +645,13 @@
   let me = null, layout = null, storyUrl = null, storyFile = null;
   let lastW = 0, tilesCounted = false;
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = () => matchMedia("(max-width: 520px)").matches;
+  // fade the tab row's edges while more tabs are hidden that way
+  function tabEdges() {
+    const t = $("tabs");
+    t.classList.toggle("more-l", t.scrollLeft > 16);
+    t.classList.toggle("more-r", t.scrollLeft + t.clientWidth < t.scrollWidth - 4);
+  }
 
   const SURVEY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform";
 
@@ -700,6 +720,7 @@
     addEventListener("hashchange", () => { readHash(); render(); });
 
     initMe();
+    $("tabs").addEventListener("scroll", tabEdges, { passive: true }); addEventListener("resize", tabEdges);
     $("witSel").addEventListener("change", e => { witCm = e.target.value === "dom" ? "dom" : +e.target.value; renderWit(); });
     renderTiles();
     render(false);
@@ -966,10 +987,10 @@
       item("", "var(--off)", `Didn't (${shown.length - n})`);
     }
     item("ring", "", "Named");
-    if (ranges) item("bar", "", "Answer range: tap a dot");
+    if (ranges) item("bar", "", narrow() ? "Range: tap a dot" : "Answer range: tap a dot");
     const caps = new Set(shown.flatMap(d => d.caps || []));
-    if (caps.has("up") || caps.has("right")) { item("caret", "", "Top answer, or more"); el.lastChild.firstChild.textContent = caps.has("up") ? "▲" : "▶"; }
-    if (caps.has("down") || caps.has("left")) { item("caret", "", "Lowest answer, or less"); el.lastChild.firstChild.textContent = caps.has("down") ? "▼" : "◀"; }
+    if (caps.has("up") || caps.has("right")) { item("caret", "", narrow() ? "Top answer+" : "Top answer, or more"); el.lastChild.firstChild.textContent = caps.has("up") ? "▲" : "▶"; }
+    if (caps.has("down") || caps.has("left")) { item("caret", "", narrow() ? "Lowest answer" : "Lowest answer, or less"); el.lastChild.firstChild.textContent = caps.has("down") ? "▼" : "◀"; }
     if (fit) item("fit", "", "Trend");
     if (meD) item("star", "", "You");
   }
@@ -978,6 +999,7 @@
   function render(animate = true) {
     if (!DATA) return;
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === state.view));
+    setTimeout(tabEdges, 60);
     // keep the selected tab visible in the sideways-scrolling tab row (phones)
     const tabRow = $("tabs"), selTab = tabRow.querySelector('[aria-selected="true"]');
     if (selTab && (selTab.offsetLeft < tabRow.scrollLeft || selTab.offsetLeft + selTab.offsetWidth > tabRow.scrollLeft + tabRow.clientWidth)) {
@@ -989,7 +1011,8 @@
 
     const mx = M[state.x], my = M[state.y];
     const lower = s => /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; // keeps "BMI"
-    $("chart-title").textContent = `${my.label} vs ${lower(mx.label)}`;
+    const short = t => narrow() ? t.replace("vertical", "vert").replace("body weight", "body wt") : t;
+    $("chart-title").textContent = short(`${my.label} vs ${lower(mx.label)}`);
 
     // the All / Higher off one foot switch
     for (const b of $("domSeg").querySelectorAll("button")) {
