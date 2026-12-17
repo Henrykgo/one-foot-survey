@@ -592,7 +592,7 @@
   // ---------- State ----------
   const state = { view: "squat", x: "relSquat", y: "one", color: "none", units: "metric", namedOnly: false, domOnly: false, focus: null, pinned: null };
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-  state.units = store.get("units") || ((navigator.language || "").toLowerCase() === "en-us" ? "imperial" : "metric");
+  state.units = ["metric", "imperial"].includes(store.get("units")) ? store.get("units") : ((navigator.language || "").toLowerCase() === "en-us" ? "imperial" : "metric");
   let jumpTo = null;     // handle from a personal link (#j=handle)
   let witCm = null;      // "What it takes" threshold, in cm
   readHash();
@@ -674,7 +674,7 @@
 
     $("colorSel").value = state.color;
     $("colorSel").addEventListener("change", e => { state.color = e.target.value; render(); writeHash(); });
-    document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { state.units = b.dataset.units; store.set("units", state.units); render(); renderTiles(); }));
+    document.querySelectorAll("button[data-units]").forEach(b => b.addEventListener("click", () => { state.units = b.dataset.units; store.set("units", state.units); render(); renderTiles(); }));
     $("namedOnly").addEventListener("change", e => { state.namedOnly = e.target.checked; render(); });
     for (const b of $("domSeg").querySelectorAll("button"))
       b.addEventListener("click", () => { state.domOnly = b.dataset.dom === "1"; render(); writeHash(); });
@@ -983,7 +983,7 @@
     if (selTab && (selTab.offsetLeft < tabRow.scrollLeft || selTab.offsetLeft + selTab.offsetWidth > tabRow.scrollLeft + tabRow.clientWidth)) {
       tabRow.scrollLeft = selTab.offsetLeft - 12;
     }
-    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.units === state.units));
+    document.querySelectorAll("button[data-units]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.units === state.units)));
     $("custom").hidden = state.view !== "custom";
     $("xSel").value = state.x; $("ySel").value = state.y;
 
