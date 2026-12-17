@@ -375,7 +375,9 @@
     border-radius: 999px; padding: 6px 14px; font: 400 13px/1.2 var(--mono); color: #43413e; letter-spacing: 0; text-transform: none; white-space: nowrap; }
   .eyebrow .pill a { color: var(--ink); font-weight: 600; }
   .eyebrow .pill .div { width: 1px; height: 13px; background: #dcdad4; }
-  .topline .seg { flex: none; }   /* the units switch never gets squeezed */
+  .topline .seg { flex: none; }
+  .whofilter { margin: 0 0 10px; }
+  .whofilter .seg { background-color: rgba(255,255,255,.82); }   /* the units switch never gets squeezed */
   @media (max-width: 520px) { .eyebrow .pill { font-size: 12px; gap: 6px; padding: 6px 11px; } .eyebrow .long { display: none; } }
   /* Steps 4+5: one hero, the median vertical, on a white card with a jumper blurred behind it */
   .tile.hero { background: #fff; border-color: #eee2e8; overflow: hidden; }
@@ -433,6 +435,13 @@
     <label>Up <select id="ySel"></select></label>
   </div>
 
+  <div class="whofilter" role="group" aria-label="Which jumpers">
+    <span class="seg" id="domSeg">
+      <button type="button" data-dom="0" aria-pressed="true">All jumpers</button>
+      <button type="button" data-dom="1" aria-pressed="false">Higher off one foot</button>
+    </span>
+  </div>
+
   <section class="card" aria-labelledby="chart-title">
     <h2 id="chart-title"></h2>
     <div class="legend" id="legend"></div>
@@ -476,7 +485,6 @@
       </optgroup>
     </select></label>
     <label><input type="checkbox" id="namedOnly"> Named only</label>
-    <label><input type="checkbox" id="domOnly"> Higher off one foot only</label>
     <label>Find <input type="search" id="find" list="handles" placeholder="@handle" autocomplete="off" spellcheck="false"></label>
     <datalist id="handles"></datalist>
   </div>
@@ -668,7 +676,8 @@
     $("colorSel").addEventListener("change", e => { state.color = e.target.value; render(); writeHash(); });
     document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { state.units = b.dataset.units; store.set("units", state.units); render(); renderTiles(); }));
     $("namedOnly").addEventListener("change", e => { state.namedOnly = e.target.checked; render(); });
-    $("domOnly").addEventListener("change", e => { state.domOnly = e.target.checked; render(); writeHash(); });
+    for (const b of $("domSeg").querySelectorAll("button"))
+      b.addEventListener("click", () => { state.domOnly = b.dataset.dom === "1"; render(); writeHash(); });
 
     // find a named jumper
     const named = people.filter(p => p.handle).sort((a, b) => a.handle.localeCompare(b.handle));
@@ -789,7 +798,7 @@
     }
     if (state.view === "custom") { if (M[h.get("x")]) state.x = h.get("x"); if (M[h.get("y")]) state.y = h.get("y"); }
     const c = h.get("color"); if (c) state.color = c;
-    if (h.get("one") === "1") { state.domOnly = true; $("domOnly").checked = true; }
+    if (h.get("one") === "1") state.domOnly = true;
     const j = h.get("j"); if (j) jumpTo = j.replace(/^@/, "").toLowerCase();
   }
   function writeHash() {
@@ -982,6 +991,12 @@
     const lower = s => /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; // keeps "BMI"
     $("chart-title").textContent = `${my.label} vs ${lower(mx.label)}`;
 
+    // the All / Higher off one foot switch
+    for (const b of $("domSeg").querySelectorAll("button")) {
+      b.setAttribute("aria-pressed", String((b.dataset.dom === "1") === state.domOnly));
+      if (b.dataset.dom === "1") b.textContent = `Higher off one foot (${people.filter(oneDom).length})`;
+      else b.textContent = `All jumpers (${people.length})`;
+    }
     // who can be plotted in this view
     const pool = basePool().filter(p => !state.namedOnly || p.handle);
     // Lift views keep jumpers with no lift logged: they go in their own column on the left.
@@ -1621,8 +1636,8 @@
     }
     if (note) line(note);
     const li = document.createElement("li"), a = document.createElement("a");
-    a.href = SURVEY_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "take the survey";
-    li.append("Want to be on the chart for real? ", a, ".");
+    a.href = SURVEY_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Take the survey";
+    li.append(a, " to get on the chart.");
     ul.append(li);
   }
 
