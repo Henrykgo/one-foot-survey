@@ -983,8 +983,10 @@
       }
     } else if (state.color.startsWith("sport:")) {
       const sp = state.color.slice(6), n = shown.filter(d => d.p.sports.includes(sp)).length;
-      item("", "var(--s1)", `Played ${sp.toLowerCase()} (${n})`);
-      item("", "var(--off)", `Didn't (${shown.length - n})`);
+      // just the sport: people can tick several, so "High jump" means they ticked it, not that it's their main sport
+      const name = sp === "Long jump or triple jump" ? "Long or triple jump" : sp;
+      item("", "var(--s1)", `${name} (${n})`);
+      item("", "var(--off)", `No ${name.toLowerCase()} (${shown.length - n})`);
     }
     item("ring", "", "Named");
     if (ranges) item("bar", "", narrow() ? "Range: tap a dot" : "Answer range: tap a dot");
