@@ -10,6 +10,9 @@ build-survey-form.gs            builds the Google Form (already done)
 scripts/make_fake_responses.py  makes sample answers for testing
 scripts/build_data.py           responses CSV -> docs/data.json (privacy-cleaned)
 docs/index.html                 the page
+docs/d3.min.js                  the chart library (D3 7.9.0), served from the site itself
+docs/og.jpg                     the picture shown when the link is shared
+docs/icon.svg, icon.png         the tab and home screen icon
 docs/data.json                  the only data that is published (built locally, not committed)
 data/                           raw CSV exports + removals.txt (git-ignored, never publish these)
 ```
@@ -57,7 +60,14 @@ When someone asks:
    - `@theirhandle` removes their name and link; their numbers stay as an anonymous dot.
    - `@theirhandle delete` leaves their whole answer out.
 2. Double-click **Update site.command** and type `y`. It lists them under "Taken off the page".
-3. Reply to them once it's live. If they want their numbers gone too, also delete their row
+3. Clear the old versions. GitHub keeps every earlier publish, and anyone with its ID can
+   still open it, so the page alone isn't enough:
+   - On GitHub, open the repo's **Settings → General → Delete this repository**.
+   - Create a new, empty, public repo with the same name (`one-foot-survey`).
+   - In this folder run `git push -u origin main`, then `git fetch --prune origin`,
+     then double-click **Update site.command** and type `y`.
+   - In the new repo's **Settings → Pages**, choose the `gh-pages` branch. The address stays the same.
+4. Reply to them once it's live. If they want their numbers gone too, also delete their row
    in the Google Sheet.
 
 Act within a few days (EU rules allow at most a month). The entry stays in `removals.txt`,
@@ -65,9 +75,10 @@ so they stay off even when you download a fresh CSV.
 
 ## How publishing works
 
-GitHub Pages serves the `gh-pages` branch, which holds only `index.html` and `data.json`
-in a single commit with no history. Each update replaces that commit, so after a removal
-no older copy of the data stays on GitHub. `docs/data.json` is never committed to `main`.
+GitHub Pages serves the `gh-pages` branch, which holds only the page, its data and the files it
+needs (the `PUBLISH` list in `scripts/update_site.py`) in a single commit with no history. Each
+update replaces that commit, but GitHub keeps the replaced ones and they can still be opened by
+their ID (see "Someone wants to be taken off"). `docs/data.json` is never committed to `main`.
 To publish a change to `docs/index.html`, run the updater the same way.
 
 ## Add yourself + story images

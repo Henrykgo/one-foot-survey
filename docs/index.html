@@ -9,6 +9,17 @@
 <meta name="description" content="How strong are one-foot jumpers? Survey results plotted jumper by jumper: one-foot vertical against squat, cleans, body weight and height.">
 <meta property="og:title" content="How strong are one-foot jumpers?">
 <meta property="og:description" content="Survey results plotted jumper by jumper. Tap a ringed dot to see who it is.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://henrykgo.github.io/one-foot-survey/">
+<meta property="og:image" content="https://henrykgo.github.io/one-foot-survey/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How strong are one-foot jumpers? A survey by @henrykgo.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
   /* The @henrykgo look, from the Instagram covers: black and white, Arial Black for the loud words,
      pink only where you should look. Pink appears in two places: the hero number (median vertical)
@@ -274,7 +285,7 @@
     .wit-table { font-size: 13px; }
     .wit-table th, .wit-table td { padding: 6px 5px; }
   }
-  footer { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  footer { color: var(--ink-2); font-size: 13px; margin-top: 6px; }
   .optout { color: var(--ink-2); font-size: 13px; margin: 24px 0 0; }
   .optout a { color: inherit; font-weight: 650; }
   @media (pointer: coarse), (max-width: 520px) {
@@ -375,6 +386,7 @@
   .plot g.dots, .plot g.bars, .plot g.ref, .plot g.me, .plot g.radar { transform: translate(var(--px), var(--py)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
 
   @media (max-width: 520px) {
+    .topline { flex-wrap: wrap; }   /* tiny phones: the units switch drops under the name instead of off the screen */
     .topline .eyebrow { white-space: normal; line-height: 1.35; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -437,7 +449,7 @@
       </span>
     </div>
     <h1>How strong are <span class="hl">one-foot jumpers?</span></h1>
-    <p class="lede">Each dot is a jumper. Tap one for their numbers.</p>
+    <p class="lede">Each dot is a jumper. Tap one for their numbers. <span id="whoNote" style="white-space:nowrap"></span></p>
   </header>
 
   <section class="tiles" id="tiles" aria-label="Summary"></section>
@@ -548,7 +560,7 @@
   <p class="fine">Made from the view you're on. On a phone you can also press and hold the image to save it.</p>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="d3.min.js"></script>
 <script>
 (() => {
   "use strict";
@@ -692,6 +704,13 @@
       sel.addEventListener("change", () => { state[sel.id[0]] = sel.value; render(); writeHash(); });
     }
 
+    // while everyone is the same sex, say so and don't offer to colour by it
+    const sexes = new Set(people.map(p => p.sex));
+    if (sexes.size === 1) {
+      $("whoNote").textContent = sexes.has("Male") ? "All men so far." : sexes.has("Female") ? "All women so far." : "";
+      document.querySelector('#colorSel option[value="sex"]').remove();
+      if (state.color === "sex") state.color = "none";
+    }
     $("colorSel").value = state.color;
     $("colorSel").addEventListener("change", e => { state.color = e.target.value; render(); writeHash(); });
     document.querySelectorAll("button[data-units]").forEach(b => b.addEventListener("click", () => { state.units = b.dataset.units; store.set("units", state.units); render(); renderTiles(); }));
@@ -818,7 +837,7 @@
       if (pr.x) { state.x = pr.x; state.y = pr.y; }
     }
     if (state.view === "custom") { if (M[h.get("x")]) state.x = h.get("x"); if (M[h.get("y")]) state.y = h.get("y"); }
-    const c = h.get("color"); if (c) state.color = c;
+    const c = h.get("color"); if ([...document.querySelectorAll("#colorSel option")].some(o => o.value === c)) state.color = c;
     if (h.get("one") === "1") state.domOnly = true;
     const j = h.get("j"); if (j) jumpTo = j.replace(/^@/, "").toLowerCase();
   }
@@ -876,11 +895,11 @@
     const ones = people.filter(p => p.one).map(p => (p.one.lo + p.one.hi) / 2);
     const rs = people.filter(p => p.squat).map(p => p.squat / p.weight);
     const both = people.filter(p => p.one && p.two);
-    const oneDom = both.length >= 5 ? Math.round(100 * both.filter(p => mid(p.one) > mid(p.two)).length / both.length) : null;
+    const oneDom = both.length >= 5 ? `${both.filter(p => mid(p.one) > mid(p.two)).length} of ${both.length}` : null;   // of those who gave both numbers
     const tiles = [
       [ones.length ? `≈${Math.round(conv("len", d3.median(ones)))} ${unit("len")}` : "–", "median vertical"],
       [String(people.length), "jumpers"],
-      [oneDom != null ? `${oneDom}%` : "–", "higher off one foot"],
+      [oneDom ?? "–", "higher off one foot"],
       [rs.length ? `${d3.median(rs).toFixed(1)}×` : "–", "median squat"],
     ];
     const el = $("tiles"); el.replaceChildren();
@@ -1443,7 +1462,7 @@
     const short = people.filter(p => p.one && p.height <= d3.quantile(people.map(q => q.height).sort(d3.ascending), 0.25));
     if (short.length) {
       const top = short.reduce((a, b) => (mid(b.one) > mid(a.one) ? b : a));
-      line("Under ", hl(fmtHeight(d3.max(short, p => p.height))), " tall and still up to ", hl(fmtBand(top.one)), " off one foot");
+      line(hl(fmtHeight(d3.max(short, p => p.height))), " or shorter, and still up to ", hl(fmtBand(top.one)), " off one foot");
     }
   }
 

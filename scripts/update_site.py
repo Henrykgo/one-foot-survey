@@ -14,9 +14,10 @@ Where it looks for the CSV:
   * otherwise the newest survey CSV in  new-csv/  (this project), ~/Downloads or ~/Desktop.
     It recognises the survey by its column headers, so the file name doesn't matter.
 
-How it publishes: the live site is served from the "gh-pages" branch, which holds only
-index.html and data.json in ONE commit with no history. Every publish replaces that commit,
-so when someone is taken off, no older copy of the data stays on GitHub.
+How it publishes: the live site is served from the "gh-pages" branch, which holds only the
+files in PUBLISH in ONE commit with no history. Every publish replaces that commit. GitHub
+still keeps the replaced commits, and anyone with a commit's ID can open them, so taking
+someone off fully also needs the repo recreated (README: "Someone wants to be taken off").
 The data is never committed to the main branch (docs/data.json is git-ignored there).
 """
 
@@ -36,7 +37,8 @@ RAW_COPY = ROOT / "data" / "responses.csv"  # git-ignored
 DROP = ROOT / "new-csv"
 LIVE_URL = "https://henrykgo.github.io/one-foot-survey/"
 SITE_BRANCH = "gh-pages"
-PUBLISH = ["index.html", "data.json"]  # the only files that go public
+# the only files that go public
+PUBLISH = ["index.html", "data.json", "d3.min.js", "og.jpg", "icon.svg", "icon.png"]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_data  # noqa: E402
@@ -158,6 +160,8 @@ def main():
             print(f"   @{h}   https://www.instagram.com/{h}/")
     if old_h - new_h:
         print("Taken off the page: " + ", ".join("@" + h for h in sorted(old_h - new_h, key=str.lower)))
+        print("   GitHub still keeps the older versions with their name. To clear those too, follow\n"
+              "   \"Someone wants to be taken off\" in README.md.")
 
     tree = site_tree()
     live = git("rev-parse", "-q", "--verify", f"origin/{SITE_BRANCH}^{{tree}}", check=False).stdout.strip()
