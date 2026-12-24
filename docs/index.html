@@ -6,12 +6,12 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f7f8f9">
 <title>One-Foot Jumper Survey</title>
-<meta name="description" content="What one-foot jumpers squat, clean and weigh, and how high they jump. One dot per jumper.">
+<meta name="description" content="How high one-foot jumpers jump, and what they squat, clean and weigh.">
 <meta property="og:title" content="How strong are one-foot jumpers?">
-<meta property="og:description" content="How high they jump and what they squat. One dot per jumper, tap one for their stats.">
+<meta property="og:description" content="How high they jump and what they squat.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://henrykgo.github.io/one-foot-survey/">
-<meta property="og:image" content="https://henrykgo.github.io/one-foot-survey/og.jpg?v=2">
+<meta property="og:image" content="https://henrykgo.github.io/one-foot-survey/og.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
   // before anything is drawn: ask for the answers, and know whether this visitor sees cm or inches
   var SOON = fetch("data.json", { cache: "no-cache" }); SOON.catch(function () {});
   (function (d) {
-    var u, me, h; try { u = localStorage.getItem("units"); me = localStorage.getItem("me"); h = +localStorage.getItem("meH"); } catch (e) {}
+    var u, me, h; try { u = localStorage.getItem("units"); me = localStorage.getItem("me"); h = +localStorage.getItem("meH2"); } catch (e) {}
     d.units = u === "metric" || u === "imperial" ? u : (navigator.language || "").toLowerCase() === "en-us" ? "imperial" : "metric";
     if (/[#&]one=1/.test(location.hash)) d.one = "1";
     if (me) { d.me = "1"; if (h > 0) document.documentElement.style.setProperty("--me-h", h + "px"); }
@@ -82,12 +82,9 @@
 
   /* top line */
   .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-top: env(safe-area-inset-top, 0px); }
-  .brand { text-decoration: none; color: var(--muted); }
-  .brand b { font-weight: 600; color: var(--ink); }
-  @media (max-width: 374px) { .brand span { display: none; } }
-  @media (max-width: 389px) { [data-me] .brand span { display: none; } }   /* "Your numbers" is a longer button */
+  .brand { font-weight: 600; text-decoration: none; }
   /* on a slow connection the page arrives in pieces: these parts show up once they are whole (the next part of the page is there), instead of growing sideways for a moment */
-  html:not([data-whole]) .top:not(:has(+ *)) .btn, html:not([data-whole]) .head:not(:has(+ *)) .menu, html:not([data-whole]) .keyrow:not(:has(+ *)) .legend, html:not([data-whole]) .stage:not(:has(+ *)) .dock, html:not([data-whole]) .say-block:not(:has(+ *)) .sentence, html:not([data-whole]) .note:not(:has(+ *)), html:not([data-whole]) .under:not(:has(+ *)) .acts, html:not([data-whole]) .wit .tablewrap:not(:has(+ *)) table, html:not([data-whole]) .takepart:not(:has(+ *)) p { visibility: hidden; }   /* (:last-child is ignored while the page is still arriving) */
+  html:not([data-whole]) :is(.top:not(:has(+ *)) .btn, .keyrow:not(:has(+ *)) .key, .stage:not(:has(+ *)) .dock, .under:not(:has(+ *)) .quiet, .wit:not(:has(+ *)) table) { visibility: hidden; }   /* (:last-child is ignored while the page is still arriving) */
 
   /* the two button styles: one main, one quiet */
   .btn, .quiet { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); border: 0; border-radius: 10px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .12s ease-out, transform .12s ease-out; }
@@ -131,29 +128,30 @@
   .empty { position: absolute; inset: 0 0 auto; }
   .err button { border: 0; padding: 11px 0; margin: -11px 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: .22em; }
   /* the answers couldn't be loaded: only show what still makes sense */
-  [data-nodata] :is(#meBtn, #lede, .sentence, .head, .tabs, .keyrow, .dock, .under, .facts, .wit, #footer) { display: none; }
+  [data-nodata] :is(#meBtn, #lede, .keyrow, .dock, #storyBtn, .wit, .notes, #updated) { display: none; }
   [data-nodata] :is(.stage, .canvas, .plot) { min-height: 0; aspect-ratio: auto; }
   .legend { display: inline-flex; flex-wrap: wrap; gap: 2px 14px; }
-  .note > :empty { display: none; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
-  .legend i.ring { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--anon); }
-  .legend i.line { width: 14px; height: 2px; border-radius: 0; }
+  .legend i { flex: none; width: 11px; height: 11px; border: 0.75px solid; border-radius: 50%; background-origin: border-box; }
+  .legend .s1 { background-image: radial-gradient(circle at 50% 24%, var(--dot-s1)); border-color: var(--dot-s1-e); }
+  .legend .s2 { background-image: radial-gradient(circle at 50% 24%, var(--dot-s2)); border-color: var(--dot-s2-e); }
+  .legend .anon { background-image: radial-gradient(circle at 50% 24%, var(--dot-anon)); border-color: var(--dot-anon-e); }
+  .legend .line { width: 14px; height: 2px; border: 0; border-radius: 0; background: var(--pink); }
   .legend i.long { width: 16px; height: 5px; border-radius: 0 3px 3px 0; }
   .custom { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .field { display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
-  .field select, .field input { min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 10px; background-color: var(--fill); font-size: 16px; color: var(--ink); width: 100%; }
+  .field select { min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 10px; background-color: var(--fill); font-size: 16px; color: var(--ink); width: 100%; }
   .custom .field { flex: 1 1 140px; min-width: 0; }
   .field select, .fields select { appearance: none; padding-right: 32px; background-image: var(--chev); background-repeat: no-repeat; background-position: right 13px center; background-size: 10px auto; text-overflow: ellipsis; }
   .custom .field select, .fields select { padding-right: 26px; background-position: right 10px center; }
-  .check { display: flex; align-items: center; gap: 10px; min-height: var(--tap); }
-  .check input { width: 18px; height: 18px; margin: 0; }
 
-  /* the small menu: find someone, colour by sport */
+  /* the small window for finding someone */
   .menu { position: relative; }
   .menu > summary { list-style: none; }
   .menu > summary::-webkit-details-marker { display: none; }
-  .pop { position: absolute; z-index: 6; right: 0; top: calc(100% + 8px); width: min(280px, calc(100vw - 40px)); display: grid; gap: 14px; padding: 16px; background: #fff; border-radius: 18px; box-shadow: var(--lift); }
+  .pop input { display: block; width: 100%; height: 52px; padding: 0 18px; border: 0; border-radius: inherit; background: none; font-size: 16px; outline: 0; appearance: none; }   /* the only thing in there, so the text cursor is enough to show where you are */
+  .pop input::-webkit-calendar-picker-indicator { display: none !important; }
+  .pop { position: absolute; z-index: 6; right: 0; top: calc(100% + 8px); width: min(260px, calc(100vw - 40px)); background: #fff; border-radius: 18px; box-shadow: var(--lift); }
 
   /* one jumper's card */
   .jumper { position: absolute; z-index: 5; width: 312px; padding: 16px; background: #fff; border-radius: 18px; box-shadow: var(--lift); }
@@ -161,15 +159,13 @@
   .who { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding-right: 32px; font-size: 17px; line-height: 24px; font-weight: 600; }
   .who > span:first-child { min-width: 0; overflow-wrap: break-word; }
   .tag { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-  .who .close { position: absolute; top: -10px; right: -12px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--muted); }
-  .who .close:active { background: var(--fill); }
+  .close { position: absolute; top: -10px; right: -12px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--muted); }
+  .close:active { background: var(--fill); }
   .meta { margin-top: 2px; font-size: 13px; line-height: 19px; color: var(--muted); }
   .jumper dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin-top: 14px; }
   .jumper dt { color: var(--ink-2); white-space: nowrap; }
   .jumper dd { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
-  .jumper dd.none { color: var(--muted); font-weight: 400; }
   .jumper dd .tag { margin-right: 8px; }
-  .hint { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .ig { display: flex; align-items: center; justify-content: center; min-height: var(--tap); margin-top: 16px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; }
   .youlinks { display: grid; margin-top: 8px; }
   .youlinks:empty { display: none; }
@@ -177,39 +173,29 @@
   .jumper.sheet { position: fixed; inset: auto 0 0; width: auto; max-height: 80vh; max-height: 80svh; overflow: auto; overscroll-behavior: contain; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 40px rgba(22,24,29,.18); z-index: 20; }
   .jumper.docked { inset: 0 0 auto; width: auto; padding: 0; border-radius: 0; box-shadow: none; }
 
-  .mestats { margin-top: 24px; padding: 16px 20px; border-radius: 18px; background: var(--fill); }
-  [data-me] .mestats[hidden] { display: block !important; visibility: hidden; height: var(--me-h, 212px); }   /* saved numbers from last time: room for them while loading */
-  .mestats h3 { font-size: 15px; font-weight: 600; }
-  .mestats ul { margin-top: 6px; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--ink-2); }
-  .mestats b { font-weight: 600; color: var(--ink); }
-
-  /* facts: label left, number right */
-  .facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
-  .facts > div:first-child { border-top: 0; }
-  .facts dt { color: var(--ink-2); }
-  .facts dd { white-space: nowrap; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-  .facts button { border: 0; background: none; padding: 11px 0; margin: -11px 0; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(22,24,29,.35); text-underline-offset: .22em; }
+  [data-me] .mestats[hidden] { display: block !important; visibility: hidden; height: var(--me-h, 293px); }   /* saved numbers from last time: room for them while loading */
+  .mestats .fine { margin-top: 12px; }
 
   /* what it takes */
-  .wit-pick { margin-top: 2px; color: var(--ink-2); }
   /* a word you can change: the phone's own menu sits on top of it, invisible */
   .pick { position: relative; display: inline-block; max-width: 100%; color: var(--ink); }
   .pick .say { padding-right: .9em; background: var(--chev) no-repeat right 60% / .58em auto; text-decoration: underline; text-decoration-color: var(--axis); text-decoration-thickness: 2px; text-underline-offset: .2em; transition: text-decoration-color .15s; }
   .pick select { position: absolute; inset: 50% 0 auto; width: 100%; height: 44px; transform: translateY(-50%); opacity: 0; cursor: pointer; font-size: 16px; overflow: hidden; contain: paint; }   /* clipped: Safari counts the long hidden option text as page width, and the page could slide sideways */
   .pick:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
   .pick .say { font-variant-numeric: tabular-nums; }
-  .pick:active .say, .facts button:active { text-decoration-color: var(--ink); }
+  .pick:active .say { text-decoration-color: var(--ink); }
   @media (hover: hover) and (pointer: fine) { .pick:hover .say { text-decoration-color: var(--ink); } }
   .tablewrap { overflow-x: auto; margin-top: 8px; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th { padding: 10px 0; text-align: left; font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+  th { padding: 10px 0; text-align: left; vertical-align: top; font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
   td { padding: 11px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
   td + td, th + th { padding-left: 12px; }
   td b { font-weight: 500; color: var(--ink); }
   td small { font-size: 13px; color: var(--muted); }
   td + td { white-space: nowrap; }
   .wit-table td + td, .wit-table th + th { text-align: right; }
-  .wit .fine { margin-top: 12px; }
+  th small { display: block; font-size: 13px; }
+  @media (min-width: 600px) { th small { display: inline; } th small::before { content: " ("; } th small::after { content: ")"; } }
 
   /* the rest */
   .info > * { min-width: 0; }
@@ -218,11 +204,9 @@
   .notes summary::after { content: ""; width: 7px; height: 7px; margin: -4px 4px 0 10px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
   .notes[open] > summary::after, .notes details[open] > summary::after { transform: translateY(4px) rotate(225deg); }
   .notes ul { padding: 0 0 8px; list-style: none; display: grid; gap: 8px; color: var(--ink-2); }
-  .takepart { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-  footer { padding-block: 24px 40px; }
 
   /* dialogs */
-  .dlg { width: min(460px, calc(100% - 24px)); padding: 24px; border: 0; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: var(--lift); overscroll-behavior: contain; }
+  .dlg { width: min(492px, calc(100% - 24px)); padding: 24px; border: 0; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: var(--lift); overscroll-behavior: contain; }
   .dlg::backdrop { background: rgba(22,24,29,.4); }
   #meDlgTitle, #storyImg { outline: 0; }   /* they only hold the starting focus, nothing to press */
   .dlg h3 { margin: 0 0 6px; font-size: 17px; line-height: 24px; font-weight: 600; }
@@ -237,14 +221,24 @@
   .dlg.story { width: min(420px, calc(100% - 24px)); }
   .dlg.story img { display: block; width: min(100%, 60svh * 9 / 16); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 10px; background: var(--fill); }   /* full size before the picture is ready */
   .dlg.story .row { justify-content: center; }
+  .corner { position: sticky; z-index: 1; top: 2px; width: 44px; height: 0; margin: -22px -22px 22px auto; }
+  .corner .close { position: static; border-radius: 22px; background: #fff; }
+  .corner:has(+ .pick-story[hidden]) { top: -22px; }   /* nothing to choose: the × sits above the picture, not on it */
+  .pick-story[hidden] + img { margin-top: 44px !important; }
   #storyShare:not([hidden]) + #storyDownload { background: var(--fill); color: var(--ink); }
-  .pick-story { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pick-story { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 20px 14px 0; }
   .pick-story button { min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 10px; background: var(--fill); }
   .pick-story button[aria-pressed="true"] { background: var(--ink); color: #fff; }
   .dlg.story .fine { margin-top: 12px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-  /* ---------- Layout 2: the chart fills the screen, one floating bar holds every button ---------- */
-  :root { --ball-s1: radial-gradient(circle at 34% 27%, #8d929d, #484c56 45%, #17191e); --ball-s2: radial-gradient(circle at 34% 27%, #dfe3ea, #8f98a8 45%, #4d5563); --ball-anon: radial-gradient(circle at 34% 27%, #fff, #d5d8de 48%, #8f949f); --bg: #f7f8f9; --grid: #e6e8ec; --axis: #d3d6dc; --line: #e0e2e7; --fill: #eceef1; --fill-2: #e2e4e9; }
+  /* ---------- Layout 2: the chart fills the screen, one floating bar holds every button ----------
+     --dot-…: the colours of a dot, from the light at the top to the dark rim at the bottom, and its edge (-e). The chart, its key, the story picture and the link preview all use these. */
+  :root { 
+    --dot-s1: #c3c9d4 0%, #868d9a 9%, #3e434e 27%, #191b21 65%, #0b0c0f 91%, #2c3039 100%; --dot-s1-e: transparent;
+    --dot-s2: #f1f3f6 0%, #c3c9d3 10%, #959cab 32%, #6b7280 66%, #525966 91%, #747b89 100%; --dot-s2-e: transparent;
+    --dot-anon: #ffffff 0%, #ffffff 45%, #ebeef2 74%, #c8cdd7 92%, #d9dde4 100%; --dot-anon-e: #16181d2b;
+    --dot-hot: #ffcfe1 0%, #f582b0 10%, #e23a80 30%, #c41b5f 66%, #960f49 91%, #bb2763 100%; --dot-hot-e: transparent;
+    --bg: #f7f8f9; --grid: #e6e8ec; --axis: #d3d6dc; --line: #e0e2e7; --fill: #eceef1; --fill-2: #e2e4e9; }
   .stage { display: flex; flex-direction: column; min-height: 100vh; min-height: max(560px, 100svh); }
   .intro { padding-block: 12px 0; }
   .lede { margin-top: 6px; font-size: 17px; line-height: 26px; color: var(--ink-2); }
@@ -257,14 +251,15 @@
   .canvas { flex: 1 1 0; display: flex; min-height: 320px; margin-top: 10px; }
   .plot { flex: 1 1 0; width: auto; aspect-ratio: auto; min-height: 0; max-height: none; }
   .plot > svg { position: absolute; inset: 0; }
-  g.dots { filter: drop-shadow(0 3px 3px rgba(22,24,29,.2)); }
-  .dot { stroke: none; }
-  .dot.hot { fill: url(#ball-hot) !important; }
+  /* the soft shadow under every dot: all the dots drawn a second time, a little lower and painted as shadows (iPhones ignore a CSS shadow inside a chart) */
+  .shade { --shade: none; --shade-e: url(#dot-shade); pointer-events: none; }
+  .dot { stroke-width: var(--shade-w, 0.75px); }
+  .dot.hot { fill: var(--shade, url(#dot-hot)) !important; stroke: var(--shade-e, var(--dot-hot-e)) !important; }
   .dock { position: sticky; z-index: 10; bottom: max(14px, env(safe-area-inset-bottom)); align-self: center; display: flex; align-items: center; gap: 2px; max-width: calc(100% - 24px); margin: 12px 12px 14px; padding: 6px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(22,24,29,.08), 0 10px 28px rgba(22,24,29,.14); }
   .dock .pick { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; border-radius: 14px; font-weight: 500; white-space: nowrap; }
   .dock .pick::before, .dock .pick::after { content: ""; width: var(--air, 14px); }   /* the space beside the words gives way when the bar gets too wide for the phone */
   .dock .pick::after { --air: 12px; }
-  .dock .pick .say { text-decoration: none; padding: 0 17px 0 0; background-size: 9px auto; background-position: right 55%; }
+  .dock .pick .say { font-variant-numeric: tabular-nums; text-decoration: none; padding: 0 17px 0 0; background-size: 9px auto; background-position: right 55%; }
   /* as wide as the longest label, so picking something never slides the next button under your finger */
   .dock .say { display: inline-block; flex: none; }
   .dock .say::after { content: attr(data-w); display: block; height: 0; overflow: hidden; white-space: pre; visibility: hidden; }
@@ -272,45 +267,56 @@
   @media (hover: none) { .dock .pick:has(:focus-visible) { outline: 0; background: #e9ebef; } }   /* phones: a pressed look while the menu is open, not a black outline */
   .dock .pick:active, .dock .menu > summary:active { background: #e9ebef; }
   @media (hover: hover) and (pointer: fine) { .dock .pick:hover, .dock .menu > summary:hover { background: #f2f3f5; } }
-  .dock .menu > summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; }
+  .dock .menu > summary { display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 14px; font-weight: 500; }
   .dock .pop { top: auto; bottom: calc(100% + 14px); right: -6px; }
   .pickers .custom { margin-top: 16px; }
   .below { padding-top: 28px; }
-  .legend i:not(.line) { width: 11px; height: 11px; }
-  .note { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 19px; color: var(--muted); }
-  .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-  @media (max-width: 599px) { .under .note { flex: 1 0 100%; } }   /* the button under it keeps its place, however long the line is */
-  .lower { display: grid; gap: 40px 72px; margin-top: 32px; }
-  .info { display: grid; gap: 24px; margin-top: 40px; }
+  .key { display: block; color: inherit; }
+  .key .say { vertical-align: top; }
+  .key .say { padding-right: 14px; background-position: right 55%; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .key:hover { color: var(--ink); } }
+  .under { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .note { flex: 1 1 100%; min-height: 19px; font-size: 13px; line-height: 19px; color: var(--muted); }   /* its line is always there, so nothing moves when it has something to say */
+  @media (min-width: 600px) { .note { flex: 1 1 0; margin-left: 8px; } }
+  .lower { display: grid; gap: 40px 72px; margin-top: 20px; padding-bottom: 40px; }
+  .info { align-self: start; display: grid; gap: 16px; }
   @media (min-width: 760px) {
-    .stage .wrap { max-width: 1440px; padding-inline: max(40px, env(safe-area-inset-left)) max(40px, env(safe-area-inset-right)); }
+    .wrap { max-width: 1440px; padding-inline: max(40px, env(safe-area-inset-left)) max(40px, env(safe-area-inset-right)); }
     .intro { padding-block: 16px 0; }
     .keyrow { margin-top: 24px; }
     .dock .pick::before { --air: 18px; }
     .dock .pick::after { --air: 14px; }
     .dock { bottom: 24px; margin-block: 16px 24px; }
   }
-  @media (min-width: 1000px) { .lower { grid-template-columns: 1fr 1fr; } .below { padding-top: 48px; } .info { margin-top: 56px; } }
+  @media (min-width: 1000px) { .lower { grid-template-columns: repeat(2, minmax(0, 560px)); margin-top: 48px; } .info { margin-top: -8px; } }
   @media (max-height: 540px) { .dock { position: relative; bottom: auto; } }   /* phone held sideways: don't cover the chart */
   .dock.rest { position: relative; bottom: auto; }   /* scrolled past: it stays where it is (see "stops being a floating part") */
-  @media (max-width: 359px) { .dock { gap: 0; max-width: calc(100% - 16px); margin-inline: 8px; padding: 4px; font-size: 14px; } .dock .pick::before { --air: 10px; } .dock .pick::after { --air: 6px; } .dock .menu > summary { width: 40px; } }
+  @media (max-width: 359px) { .dock { gap: 0; max-width: calc(100% - 16px); margin-inline: 8px; padding: 4px; font-size: 14px; } .dock .pick::before { --air: 10px; } .dock .pick::after { --air: 6px; } .dock .menu > summary { padding: 0 8px; } .dock .say::after { content: none; } }
 </style>
 </head>
 <body data-ui="bar">
 <p class="sample" id="sample" hidden>Sample data, not real answers.</p>
 <main>
 <div class="stage">
-  <header class="top wrap"><a class="brand" href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener"><b>@henrykgo</b><span> one-foot survey</span></a><button type="button" class="btn" id="meBtn"><span class="me-no">Add yourself</span><span class="me-yes">Your numbers</span></button></header>
+  <header class="top wrap"><a class="brand" href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">@henrykgo</a><button type="button" class="btn" id="meBtn"><span class="me-no">Enter your numbers</span><span class="me-yes">Edit your numbers</span></button></header>
   <div class="intro wrap">
     <h1>How strong are one-foot jumpers?</h1>
     <p class="lede" id="lede">They typically squat <b class="wait">0.0×</b> body weight and jump <b class="num wait"><span class="u-cm">00&nbsp;cm</span><span class="u-in">00&nbsp;in</span></b>. <span class="w-tap">Tap</span><span class="w-click">Click</span> a dot for stats.</p>
   </div>
   <div class="pickers wrap"><div class="custom" id="custom" hidden>
-        <label class="field">Up the side <select id="ySel"></select></label>
-        <label class="field">Along the bottom <select id="xSel"></select></label>
+        <label class="field">Side axis <select id="ySel"></select></label>
+        <label class="field">Bottom axis <select id="xSel"></select></label>
       </div></div>
   <h2 class="vh" id="chart-title"></h2>
-  <div class="keyrow wrap"><span id="ytitle">One-foot vertical</span><span class="legend" id="legend"><span><i style="background:var(--ball-s1)"></i>Named</span><span><i style="background:var(--ball-anon)"></i>Anonymous</span></span></div>
+  <div class="keyrow wrap"><span id="ytitle">One-foot vertical</span><label class="pick key"><span class="say legend" id="legend"><span><i class="s1"></i>Named</span><span><i class="anon"></i>Anonymous</span></span><select id="colorSel" aria-label="Colour by">
+        <option value="none">Named or anonymous</option>
+        <option value="sex">Sex</option>
+        <option value="sport:Basketball">Basketball</option>
+        <option value="sport:Volleyball">Volleyball</option>
+        <option value="sport:High jump">High jump</option>
+        <option value="sport:Long jump or triple jump">Long or triple jump</option>
+        <option value="sport:Dunking">Dunking</option>
+      </select></label></div>
   <div class="canvas wrap">
       <div class="plot" id="plot">
         <svg id="svg" role="img" aria-labelledby="chart-title"></svg>
@@ -319,85 +325,62 @@
       </div>
   </div>
   <div class="dock" role="group" aria-label="Chart controls">
-    <label class="pick"><span class="say" data-w="Back squat&#10;Body weight&#10;Height&#10;BMI&#10;Power clean&#10;Hang clean&#10;Two-foot&#10;Custom">Back squat</span><select id="vSel" aria-label="Compare with"></select></label>
-    <label class="pick"><span class="say" data-w="All 00&#10;00 of 00">All <span class="wait">00</span></span><select id="dSel" aria-label="Who to show"></select></label>
+    <label class="pick"><span class="say" data-w="Back squat&#10;Body weight&#10;Height&#10;BMI&#10;Power clean&#10;Hang clean&#10;Two-foot&#10;Both axes">Back squat</span><select id="vSel" aria-label="Compare with"></select></label>
+    <label class="pick"><span class="say" data-w="00 jumpers"><span class="wait">00</span> jumpers</span><select id="dSel" aria-label="Who to show"></select></label>
     <label class="pick"><span class="say" data-w="cm&#10;in"><span class="u-cm">cm</span><span class="u-in">in</span></span><select id="uSel" aria-label="Units"></select></label>
     <details class="menu" id="more">
-          <summary class="icon" aria-label="Find or colour"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary>
-          <div class="pop">
-            <label class="field">Find a jumper <input type="search" id="find" list="handles" placeholder="@handle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
-            <datalist id="handles"></datalist>
-            <label class="field">Colour by <select id="colorSel">
-              <option value="none">Named or anonymous</option>
-              <option value="sex">Sex</option>
-              <option value="sport:Basketball">Basketball</option>
-              <option value="sport:Volleyball">Volleyball</option>
-              <option value="sport:High jump">High jump</option>
-              <option value="sport:Long jump or triple jump">Long or triple jump</option>
-              <option value="sport:Dunking">Dunking</option>
-            </select></label>
-            <label class="check"><input type="checkbox" id="namedOnly"> Named jumpers only</label>
-          </div>
-        </details>
+      <summary aria-label="Find a jumper">Find</summary>
+      <div class="pop"><input type="search" id="find" list="handles" placeholder="@handle" aria-label="Jumper's Instagram handle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><datalist id="handles"></datalist></div>
+    </details>
   </div>
 </div>
 <div class="wrap below">
-  <div class="under"><p class="note"><span id="count"><span class="wait">The 0 on the left didn't enter a back squat.</span></span></p><button type="button" class="quiet" id="storyBtn">Share to story</button></div>
-  <div class="mestats" id="mestats" hidden></div>
+  <div class="under"><a class="quiet" href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">Take the survey</a><button type="button" class="quiet" id="storyBtn">Make a story image</button><p class="note" id="count"></p></div>
   <div class="lower">
-    <section aria-label="Facts"><dl class="facts" id="facts"><div><dt>Jump higher off one foot than two</dt><dd class="wait">00 of 00</dd></div><div><dt>Biggest gap between one foot and two</dt><dd class="wait">00 cm</dd></div><div><dt>Strongest back squat</dt><dd class="wait">0.0× body weight</dd></div><div><dt>Best jumper under <span class="wait"><span class="u-cm">000&nbsp;cm</span><span class="u-in">0′00″</span></span> tall</dt><dd class="wait">≈000–000 cm</dd></div></dl></section>
-    <section class="wit" aria-labelledby="wit-title">
-      <h2 id="wit-title">Higher jumpers vs the rest</h2>
-      <p class="wit-pick">People who <label class="pick"><span class="say">jump <span class="wait"><span class="u-cm">00 cm+</span><span class="u-in">00 in+</span></span> off one foot</span><select id="witSel" aria-label="Which jumpers"></select></label></p>
-      <div class="tablewrap"><table class="wit-table" id="witTable"><thead><tr><th></th><th><span class="wait">00 cm+ (00)</span></th><th><span class="wait"><span class="u-cm">Under 00 cm (00)</span><span class="u-in">Under 00 in (00)</span></span></th></tr></thead><tbody><tr><td>Back squat</td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td></tr><tr><td>Power clean</td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td></tr><tr><td>Hang clean</td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td></tr><tr><td>Body weight</td><td><span class="wait"><b>000 kg</b><small></small></span></td><td><span class="wait"><b>000 kg</b><small></small></span></td></tr><tr><td>Height</td><td><span class="wait"><b>000 cm</b><small></small></span></td><td><span class="wait"><b>000 cm</b><small></small></span></td></tr></tbody></table></div>
-      <p class="fine">Medians, with the number of people in brackets. The groups are small, so don't read too much into it.</p>
+    <section class="mestats" id="mestats" aria-label="How you compare" hidden></section>
+    <section class="wit" aria-label="Higher jumpers vs the rest">
+      <h2><label class="pick"><span class="say"><span class="wait"><span class="u-cm">00 cm+</span><span class="u-in">00 in+</span></span> jumpers</span><select id="witSel" aria-label="Which jumpers"></select></label> vs the rest</h2>
+      <div class="tablewrap"><table class="wit-table" id="witTable"><thead><tr><th>Median</th><th><span class="wait"><span class="u-cm">00 cm+</span><span class="u-in">00 in+</span><small>00 people</small></span></th><th><span class="wait"><span class="u-cm">Under 00 cm</span><span class="u-in">Under 00 in</span><small>00 people</small></span></th></tr></thead><tbody><tr><td>Back squat</td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td></tr><tr><td>Power clean</td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td></tr><tr><td>Hang clean</td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td><td><span class="wait"><b>0.00×</b><small> (00)</small></span></td></tr><tr><td>Body weight</td><td><span class="wait"><b>000 kg</b></span></td><td><span class="wait"><b>000 kg</b></span></td></tr><tr><td>Height</td><td><span class="wait"><b>000 cm</b></span></td><td><span class="wait"><b>000 cm</b></span></td></tr></tbody></table></div>
+    </section>
+    <section class="info" aria-label="About the survey">
+      <details class="notes">
+        <summary>How to read the chart</summary>
+        <ul>
+          <li>Median: half are higher, half are lower.</li>
+          <li>People picked their vertical from ranges like <span class="u-cm">80–84&nbsp;cm</span><span class="u-in">32–33&nbsp;in</span>. The dot is in the middle of the range. ▲ is <span class="u-cm">120&nbsp;cm</span><span class="u-in">48&nbsp;in</span> or more, ▼ is under <span class="u-cm">60&nbsp;cm</span><span class="u-in">24&nbsp;in</span>.</li>
+          <li>1.5× is squatting <span class="u-cm">120&nbsp;kg at 80&nbsp;kg</span><span class="u-in">270&nbsp;lb at 180&nbsp;lb</span> body weight.</li>
+          <li>Everyone entered their own numbers. All are 18 or older<span id="whoNote"></span>.</li>
+        </ul>
+        <details id="tableDetails"><summary>Show the chart as a table</summary><div class="tablewrap"><table id="table"></table></div></details>
+      </details>
+      <footer class="fine"><p><span id="updated"><span class="wait">00 answers, updated 00 December 0000.</span></span> Want your name off? <a href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">DM @henrykgo</a>.</p><p>My app: <a href="https://attunelog.app" target="_blank" rel="noopener">AttuneLog</a>, a training log that shows joint load.</p></footer>
     </section>
   </div>
-  <section class="info" aria-label="About the survey">
-      <div class="takepart">
-        <p>Get your own dot on the chart.</p>
-        <a class="quiet" href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">Take the survey (2 min)</a>
-      </div>
-      <details class="notes">
-        <summary>How to read this</summary>
-        <ul>
-          <li>“Typical” and “median” both mean the jumper in the middle: half are higher, half are lower.</li>
-          <li>People picked their vertical from a list of ranges, like <span class="u-cm">80–84&nbsp;cm</span><span class="u-in">32–33&nbsp;in</span>. The dot sits in the middle of that range. ▲ is the top of the list (<span class="u-cm">120&nbsp;cm</span><span class="u-in">48&nbsp;in</span> or more), ▼ the bottom (under <span class="u-cm">60&nbsp;cm</span><span class="u-in">24&nbsp;in</span>).</li>
-          <li>Lifts are divided by body weight, so squatting <span class="u-cm">120&nbsp;kg at 80&nbsp;kg</span><span class="u-in">270&nbsp;lb at 180&nbsp;lb</span> is 1.5×.</li>
-          <li>The trend line is the straight line that fits the dots best. With this few people it's only a rough guide.</li>
-          <li id="compare" hidden></li>
-          <li>These are people's own all-time bests and nobody checked them. Everyone is 18 or older.<span id="whoNote"></span></li>
-        </ul>
-        <details id="tableDetails"><summary>Show as a table</summary><div class="tablewrap"><table id="table"></table></div></details>
-      </details>
-      <p class="fine">Check out <a href="https://attunelog.app" target="_blank" rel="noopener">AttuneLog</a>, a training log that shows how much load each joint takes. If your name is on here and you want it off, <a href="https://www.instagram.com/henrykgo/" target="_blank" rel="noopener">DM @henrykgo</a>.</p>
-    </section>
 </div>
 </main>
-<div class="wrap"><footer class="fine" id="footer"><span class="wait">00 answers so far, updated 00 December 0000. Made by @henrykgo.</span></footer></div>
 
 <dialog class="dlg" id="meDlg" aria-labelledby="meDlgTitle">
   <form id="meForm" novalidate>
-    <h3 id="meDlgTitle" tabindex="-1" autofocus>Add yourself</h3>
-    <p class="fine">This stays in your browser, so only you see it. To get a real dot, <a href="https://docs.google.com/forms/d/e/1FAIpQLSd0ubqKvNnYbDt5tIyH3q6N_lH1Mwe9NzKce1JQpCK5dGijrA/viewform" target="_blank" rel="noopener">take the survey</a>. <span class="nb">* = required</span></p>
+    <h3 id="meDlgTitle" tabindex="-1" autofocus>Your numbers</h3>
+    <p class="fine">Only you can see them. Jumps with a run-up, lifts for one rep. <span class="nb">* = required</span></p>
     <div class="fields" id="meFields"></div>
     <p class="formerr" id="meErr" role="alert"></p>
     <div class="row">
       <button type="submit" class="btn">Show me on the chart</button>
       <button type="button" class="quiet" id="meCancel">Cancel</button>
-      <button type="button" class="quiet" id="meRemove" hidden>Remove me</button>
+      <button type="button" class="quiet" id="meRemove" hidden>Delete my numbers</button>
     </div>
   </form>
 </dialog>
 <dialog class="dlg story" id="storyDlg" aria-label="Story image">
+  <div class="corner"><button type="button" class="close" id="storyClose" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
   <div class="pick-story" id="storyPick" role="group" aria-label="What to show" hidden></div>
   <img id="storyImg" width="1080" height="1920" tabindex="-1" autofocus alt="Story image of the current chart">
   <div class="row">
-    <button type="button" class="btn" id="storyShare" hidden>Share</button>
+    <button type="button" class="btn" id="storyShare" hidden>Share image</button>
     <a class="btn" id="storyDownload" download="one-foot-survey-story.png">Save image</a>
-    <button type="button" class="quiet" id="storyClose">Close</button>
   </div>
-  <p class="fine">On a phone, hold the picture to save it.</p>
+  <p class="fine" id="storyHint" hidden>Or hold the picture to save it.</p>
 </dialog>
 
 <script>document.documentElement.dataset.whole = "";</script>   <!-- the whole page is in -->
@@ -432,18 +415,8 @@
     { id: "clean",  tab: "Power clean",      x: "relClean", y: "one" },
     { id: "hang",   tab: "Hang clean", x: "relHang",  y: "one" },
     { id: "two",    tab: "Two-foot", x: "two",     y: "one" },
-    { id: "custom", tab: "Custom" },
+    { id: "custom", tab: "Both axes" },
   ];
-  const SUBS = {
-    squat:  "Back squat as a multiple of body weight.",
-    weight: "Body weight on its own.",
-    height: "Taller jumpers have longer levers but more to lift.",
-    bmi:    "Body weight relative to height.",
-    clean:  "Power clean as a multiple of body weight.",
-    hang:   "Hang power clean as a multiple of body weight.",
-    two:    "Dots above the dashed line jump higher off one foot than off two.",
-  };
-
   // ---------- Range answers sit at the middle of their range; the hash only spreads dots across the lift column ----------
   function hash(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rand01(seed) { let t = seed + 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
@@ -536,9 +509,7 @@
       plotEl.innerHTML = '<p class="err">No answers yet.</p>';
       return;
     }
-    $("footer").textContent = `${num(data.responses)} answer${data.responses === 1 ? "" : "s"} so far, updated ${new Date(data.generated + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Made by `;
-    const by = document.createElement("a"); by.href = `https://www.instagram.com/${OWNER_HANDLE}/`; by.target = "_blank"; by.rel = "noopener"; by.textContent = "@" + OWNER_HANDLE;
-    $("footer").append(by, ".");
+    $("updated").textContent = `${num(data.responses)} answer${data.responses === 1 ? "" : "s"}, updated ${new Date(data.generated + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
 
     initControls();
 
@@ -551,31 +522,44 @@
     // while everyone is the same sex, say so and don't offer to colour by it
     const sexes = new Set(people.map(p => p.sex));
     if (sexes.size === 1) {
-      $("whoNote").textContent = sexes.has("Male") ? " All men so far." : sexes.has("Female") ? " All women so far." : "";
+      $("whoNote").textContent = sexes.has("Male") ? ", all men so far" : sexes.has("Female") ? ", all women so far" : "";
       document.querySelector('#colorSel option[value="sex"]').remove();
       if (state.color === "sex") state.color = "none";
     }
     $("colorSel").value = state.color;
     $("colorSel").addEventListener("change", e => { state.color = e.target.value; render(); writeHash(); });
-    $("namedOnly").addEventListener("change", e => { state.namedOnly = e.target.checked; render(); });
 
     // find a named jumper
     const named = people.filter(p => p.handle).sort((a, b) => a.handle.localeCompare(b.handle));
     named.forEach(p => { const o = document.createElement("option"); o.value = "@" + p.handle; $("handles").append(o); });
-    $("find").addEventListener("change", e => {
-      const h = e.target.value.trim().replace(/^@/, "").toLowerCase();
-      const p = named.find(q => q.handle.toLowerCase() === h);
+    const findIn = $("find"), findBtn = $("more").querySelector("summary");
+    const closeFind = () => { findIn.blur(); $("more").open = false; };     // in this order, or iPhones leave their strip of names lying on the page
+    const search = () => {
+      const h = findIn.value.trim().replace(/^@/, "").toLowerCase();
+      const like = named.filter(q => h && q.handle.toLowerCase().includes(h)), p = named.find(q => q.handle.toLowerCase() === h) || (like.length === 1 ? like[0] : null);
+      findIn.setCustomValidity(p || !h ? "" : like.length ? "More than one match. Type the whole name." : "Not in this survey.");
+      findIn.reportValidity();
       state.focus = p ? p.i : null;
       if (!p) { hideCard(); render(); return; }
       render();
       const r = rendered.find(d => d.p.i === p.i);
-      $("more").open = false;
+      closeFind();
       if (r) { plotEl.scrollIntoView({ block: "center" }); showCard(r, true); }
       else $("count").textContent = `@${p.handle} isn't on this chart.`;
+    };
+    findIn.addEventListener("input", () => findIn.setCustomValidity(""));
+    findIn.addEventListener("change", search);
+    // The button opens the field with the cursor in it (in the same tap, or iPhones keep the keyboard shut). Pressed again it
+    // searches for the name in the field, or closes it when there is none.
+    findBtn.addEventListener("mousedown", e => e.preventDefault());         // so that press doesn't count as leaving the field
+    findBtn.addEventListener("click", e => {
+      e.preventDefault();
+      if (!$("more").open) { findIn.value = ""; $("more").open = true; findIn.focus(); }
+      else if (findIn.value.trim()) { findIn.blur(); if ($("more").open) search(); }
+      else closeFind();
     });
-    // the small menu opens fully on screen, and closes when you tap anywhere else
-    $("more").addEventListener("toggle", () => { if ($("more").open) $("more").querySelector(".pop").scrollIntoView({ block: "nearest" }); });
-    document.addEventListener("pointerdown", e => { if ($("more").open && !$("more").contains(e.target)) $("more").open = false; });
+    // tapping anywhere else closes it without searching
+    document.addEventListener("pointerdown", e => { if ($("more").open && !$("more").contains(e.target)) { findIn.value = ""; closeFind(); } });
 
     $("tableDetails").addEventListener("toggle", renderTable);
     addEventListener("touchstart", () => {}, { passive: true });    // iPhones only show the pressed look (:active) when someone listens for touches
@@ -586,7 +570,7 @@
     new ResizeObserver(() => { if (plotEl.clientWidth !== lastW || Math.abs(plotEl.clientHeight - lastH) > 1) render(false); }).observe(plotEl);
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
-      if ($("more").open) { $("more").open = false; $("more").querySelector("summary").focus(); } else hideCard();
+      if ($("more").open) { findIn.value = ""; closeFind(); findBtn.focus(); } else hideCard();
     });
     document.addEventListener("pointerdown", e => { if (state.pinned != null && !card.contains(e.target) && !plotEl.contains(e.target)) hideCard(); });
     addEventListener("hashchange", () => { readHash(); render(); });
@@ -599,9 +583,9 @@
   }
 
   // ---------- Controls ----------
-  const WORDS = { squat: "back squat", weight: "body weight", height: "height", bmi: "BMI", clean: "power clean", hang: "hang power clean", two: "two-foot vertical", custom: "something else" };
+  const WORDS = { squat: "back squat", weight: "body weight", height: "height", bmi: "BMI", clean: "power clean", hang: "hang power clean", two: "two-foot vertical", custom: "pick both axes" };
   function initControls() {
-    const nDom = people.filter(oneDom).length, N = people.length, all = N === 1 ? "1 jumper" : `All ${num(N)}`;
+    const nDom = people.filter(oneDom).length, nNamed = people.filter(p => p.handle).length, N = people.length;
     // buttons (layout 1)
     const tabs = $("tabs");
     if (tabs) {
@@ -615,10 +599,6 @@
       tabs.addEventListener("scroll", tabEdges, { passive: true }); addEventListener("resize", tabEdges);
     }
     document.querySelectorAll("button[data-units]").forEach(b => b.addEventListener("click", () => setUnits(b.dataset.units)));
-    document.querySelectorAll("button[data-dom]").forEach(b => {
-      b.textContent = b.dataset.dom === "1" ? `Higher off one foot (${num(nDom)})` : all;
-      b.addEventListener("click", () => setDom(b.dataset.dom === "1"));
-    });
     // dropdowns (layouts 2 and 3): the page shows the short words, the phone's own menu shows the full options
     const fill = (id, list, act) => {
       const s = $(id); if (!s) return;
@@ -626,13 +606,16 @@
       s.addEventListener("change", () => act(s.value));
       const say = s.parentNode.querySelector(".say"); if (say.dataset.w) say.dataset.w = list.map(o => o[2]).join("\n");   // see .dock .say
     };
-    const cap = s => s[0].toUpperCase() + s.slice(1), words = UI === "words";
-    fill("vSel", PRESETS.map(p => [p.id, p.id === "custom" && !words ? p.tab : cap(WORDS[p.id]), words ? WORDS[p.id] : p.tab]), setView);
-    fill("dSel", [["0", N === 1 ? all : `${all} jumpers`, words ? N === 1 ? all : `all ${jumpers(N)}` : all], ["1", nDom === 1 ? "The one who jumps higher off one foot" : `The ${num(nDom)} who jump higher off one foot`, words ? `the ${num(nDom)} higher off one foot` : `${num(nDom)} of ${num(N)}`]], v => setDom(v === "1"));
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+    fill("vSel", PRESETS.map(p => [p.id, cap(WORDS[p.id]), p.tab]), setView);
+    if (!nNamed || nNamed === N) state.namedOnly = false;
+    const brief = n => n > 999 ? num(n) : jumpers(n);     // the bar on a small phone has no room for "1,000 jumpers"
+    fill("dSel", [["0", N === 1 ? "1 jumper" : `All ${jumpers(N)}`, brief(N)], ["1", nDom === 1 ? "1 who jumps higher off one foot" : `${num(nDom)} who jump higher off one foot`, brief(nDom)],
+      ...(nNamed && nNamed < N ? [["named", jumpers(nNamed, "named "), brief(nNamed)]] : [])], setWho);
     fill("uSel", [["metric", "Centimetres and kilos", "cm"], ["imperial", "Inches and pounds", "in"]], setUnits);
   }
   function setUnits(u) { state.units = u; store.set("units", u); render(); }
-  function setDom(on) { state.domOnly = on; render(); writeHash(); }
+  function setWho(who) { state.domOnly = who === "1"; state.namedOnly = who === "named"; render(); writeHash(); }
   function syncControls() {
     document.documentElement.dataset.units = state.units;   // the examples in "How to read this" follow the units too
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === state.view));
@@ -641,8 +624,7 @@
     // keep the chosen button visible in the sideways-scrolling row (phones)
     if (selTab && (selTab.offsetLeft < tabRow.scrollLeft || selTab.offsetLeft + selTab.offsetWidth > tabRow.scrollLeft + tabRow.clientWidth)) tabRow.scrollLeft = selTab.offsetLeft - 20;
     document.querySelectorAll("button[data-units]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.units === state.units)));
-    document.querySelectorAll("button[data-dom]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.dom === "1") === state.domOnly)));
-    for (const [id, v] of [["vSel", state.view], ["dSel", state.domOnly ? "1" : "0"], ["uSel", state.units]]) {
+    for (const [id, v] of [["vSel", state.view], ["dSel", state.namedOnly ? "named" : state.domOnly ? "1" : "0"], ["uSel", state.units]]) {
       const s = $(id); if (!s) continue;
       s.value = v; s.parentNode.querySelector(".say").textContent = s.selectedOptions[0].dataset.say;
     }
@@ -661,21 +643,19 @@
     // the small arrows above the top answers come in once their dots are there
     svg.select("g.caps").style("opacity", 0).transition("intro").delay(900).duration(250).style("opacity", 1).on("end", function () { d3.select(this).style("opacity", null); });
   }
-  // Layout 2 draws the dots as small matte balls: one gradient per tone, one soft shadow for the whole group (CSS)
-  const BALLS = {
-    s1: [["0%", "#8d929d"], ["40%", "#484c56"], ["100%", "#17191e"]],
-    s2: [["0%", "#dfe3ea"], ["42%", "#8f98a8"], ["100%", "#4d5563"]],
-    anon: [["0%", "#ffffff"], ["45%", "#d5d8de"], ["100%", "#8f949f"]],
-    hot: [["0%", "#ff9cc4"], ["42%", "#df3a80"], ["100%", "#a30f4d"]],
-  };
+  // Every dot is a small ball lit from straight above, like the buttons and the bar. Its colours are at the top of the stylesheet.
+  const DOT = { edge: 0.75, light: [0.5, 0.2], middle: [0.5, 0.42], reach: 0.6 };
+  const dotLook = tone => { const css = getComputedStyle(document.documentElement), of = n => css.getPropertyValue(n).trim(); return { stops: of(`--dot-${tone}`).split(",").map(s => s.trim().split(" ")), edge: of(`--dot-${tone}-e`) }; };
   function addDefs() {
-    if (!OPT.balls || !svg.select("defs").empty()) return;
-    const defs = svg.insert("defs", ":first-child");
-    const ball = (id, stops) => {
-      const g = defs.append("radialGradient").attr("id", id).attr("cx", "42%").attr("cy", "36%").attr("r", "68%").attr("fx", "33%").attr("fy", "25%");
-      for (const [o, c] of stops) g.append("stop").attr("offset", o).attr("stop-color", c);
-    };
-    for (const [tone, stops] of Object.entries(BALLS)) ball("ball-" + tone, stops);
+    if (!svg.select("defs").empty()) return;
+    const defs = svg.insert("defs", ":first-child"), pc = v => v * 100 + "%";
+    for (const tone of ["s1", "s2", "anon", "hot"]) {
+      const g = defs.append("radialGradient").attr("id", "dot-" + tone).attr("cx", pc(DOT.middle[0])).attr("cy", pc(DOT.middle[1])).attr("r", pc(DOT.reach)).attr("fx", pc(DOT.light[0])).attr("fy", pc(DOT.light[1]));
+      for (const [col, at] of dotLook(tone).stops) g.append("stop").attr("offset", at).attr("stop-color", col);
+    }
+    // the shadow: darkest under the dot, gone at 1.45 times its size (painted as an outline twice as wide as the dot's radius, because a fill would stop at the dot's edge)
+    const sh = defs.append("radialGradient").attr("id", "dot-shade").attr("r", 0.725);
+    for (const [at, see] of [[0.36, 0.33], [0.53, 0.28], [0.69, 0.17], [0.84, 0.055], [1, 0]]) sh.append("stop").attr("offset", at).attr("stop-color", "#16181d").attr("stop-opacity", see);
   }
 
   // A line that draws itself from one end to the other
@@ -724,7 +704,7 @@
     }
     if (state.view === "custom") { if (M[h.get("x")]) state.x = h.get("x"); if (M[h.get("y")]) state.y = h.get("y"); }
     const c = h.get("color"); if ([...document.querySelectorAll("#colorSel option")].some(o => o.value === c)) state.color = c;
-    if (h.get("one") === "1") state.domOnly = true;
+    if (h.get("one") === "1") state.domOnly = true; else if (h.get("named") === "1") state.namedOnly = true;
     const j = h.get("j"); if (j) jumpTo = j.replace(/^@/, "").toLowerCase();
   }
   function writeHash() {
@@ -732,6 +712,7 @@
     if (state.view === "custom") { h.set("x", state.x); h.set("y", state.y); }
     if (state.color !== "none") h.set("color", state.color);
     if (state.domOnly) h.set("one", "1");
+    if (state.namedOnly) h.set("named", "1");
     const fp = state.focus != null && people[state.focus];
     if (fp && fp.handle) h.set("j", fp.handle);
     history.replaceState(null, "", "#" + h.toString());
@@ -739,7 +720,7 @@
 
   // jumpers who go higher off one foot than off two (band midpoints); the "Higher off one foot" switch
   const oneDom = p => p.one && p.two && (p.one.lo + p.one.hi) / 2 > (p.two.lo + p.two.hi) / 2;
-  const basePool = () => state.domOnly ? people.filter(oneDom) : people;
+  const basePool = () => people.filter(p => (!state.domOnly || oneDom(p)) && (!state.namedOnly || p.handle));
 
   // ---------- The one sentence under the title: how many, and the median ----------
   // "tap" on a phone, "click" with a mouse: both words are in the page and the stylesheet shows the right one
@@ -786,18 +767,17 @@
     const sel = $("witSel"); sel.replaceChildren();
     for (const t of opts) {
       const o = document.createElement("option"); o.value = t;
-      o.textContent = `jump ${Math.round(conv("len", t))} ${unit("len")}+ off one foot`;
+      o.textContent = `${Math.round(conv("len", t))} ${unit("len")}+ jumpers`;
       if (witCm !== "dom" && Math.abs(t - witCm) < 0.01) o.selected = true;
       sel.append(o);
     }
     if (domOk) {
-      const o = document.createElement("option"); o.value = "dom"; o.textContent = "jump higher off one foot than two"; o.dataset.say = "jump higher off one foot";
+      const o = document.createElement("option"); o.value = "dom"; o.textContent = "Higher off one foot than two"; o.dataset.say = "Higher off one foot";
       if (witCm === "dom") o.selected = true;
       sel.append(o);
     }
     sel.parentNode.querySelector(".say").textContent = sel.selectedOptions[0].dataset.say || sel.selectedOptions[0].textContent;
     const dom = witCm === "dom";
-    $("wit-title").textContent = dom ? "One-foot jumpers vs the rest" : "Higher jumpers vs the rest";
     const hi = dom ? both.filter(oneDom) : withOne.filter(p => reach(p, witCm)), lo = dom ? both.filter(p => !oneDom(p)) : withOne.filter(p => !reach(p, witCm));
     const rows = [
       ["Back squat", p => p.squat ? p.squat / p.weight : null, v => v.toFixed(2) + "×", true],
@@ -808,9 +788,10 @@
     ];
     const tb = $("witTable"); tb.replaceChildren();
     const head = tb.createTHead().insertRow();
-    const heads = dom ? [`One-foot (${num(hi.length)})`, `The rest (${num(lo.length)})`] : [`${Math.round(conv("len", witCm))} ${unit("len")}+ (${num(hi.length)})`, `Under ${Math.round(conv("len", witCm))} ${unit("len")} (${num(lo.length)})`];
-    for (const h of ["", ...heads]) {
+    const at = `${Math.round(conv("len", witCm))} ${unit("len")}`;
+    for (const [h, n] of [["Median"], [dom ? "One foot" : `${at}+`, hi.length], [dom ? "The rest" : `Under ${at}`, lo.length]]) {
       const th = document.createElement("th"); th.textContent = h; head.append(th);
+      if (n != null) { const sm = document.createElement("small"); sm.textContent = n === 1 ? "1 person" : `${num(n)} people`; th.append(sm); }
     }
     const body = tb.createTBody();
     for (const [label, get, fmt, isLift] of rows) {
@@ -828,9 +809,7 @@
   // Two tones do all the work: dark = named (or plays the sport you picked), grey = the rest.
   const tone = p => state.color === "sex" ? (p.sex === "Male" ? "s1" : p.sex === "Female" ? "s2" : "s3")
     : state.color.startsWith("sport:") ? (p.sports.includes(state.color.slice(6)) ? "s1" : "anon") : p.handle ? "s1" : "anon";
-  const colorFor = p => `var(--${tone(p)})`;
-  const ring = p => !OPT.balls && tone(p) === "s3";      // the third group is a ring: a third grey would look like the second
-  const paint = p => OPT.balls ? `url(#ball-${tone(p) === "s3" ? "anon" : tone(p)})` : ring(p) ? "var(--bg)" : colorFor(p);
+  const look = p => tone(p) === "s3" ? "anon" : tone(p);
   // what each colour on the chart means
   function keyItems(shown) {
     if (state.color === "sex") return [["s1", "Male"], ["s2", "Female"], ["s3", "Prefer not to say"]].filter(([, sex]) => shown.some(d => d.p.sex === sex));
@@ -843,22 +822,15 @@
   }
   function renderLegend(shown) {
     const el = $("legend"); el.replaceChildren();
-    const flat = { "var(--s1)": "var(--ball-s1)", "var(--s2)": "var(--ball-s2)", "var(--s3)": "var(--ball-anon)", "var(--anon)": "var(--ball-anon)" };
-    const item = (color, text) => {
-      if (OPT.balls) color = flat[color] || color;
-      const s = document.createElement("span"), i = document.createElement("i");
-      if (color === "var(--s3)") i.className = "ring"; else i.style.background = color;
-      s.append(i, text); el.append(s);
-    };
-    for (const [c, s] of keyItems(shown)) item(`var(--${c})`, s);
-    if (layout && layout.vanes) { item("var(--vane)", "Jumpers at each height"); el.lastChild.firstChild.className = "long"; }
-    else if (layout && layout.W < 560 && (UI !== "bar" || state.y !== "one")) { item("var(--pink)", "Median"); el.lastChild.firstChild.className = "line"; }
+    const item = (tone, text) => { const s = document.createElement("span"), i = document.createElement("i"); i.className = tone; s.append(i, text); el.append(s); };
+    for (const [c, s] of keyItems(shown)) item(c === "s3" ? "anon" : c, s);
+    if (layout && layout.W < 560 && state.y !== "one") item("line", "Median");
   }
 
   // ---------- Chart ----------
   // ---------- Who can be drawn with these two measures, who can't, and why ----------
   function gather(xk, yk) {
-    const mx = M[xk], my = M[yk], pool = basePool().filter(p => !state.namedOnly || p.handle);
+    const mx = M[xk], my = M[yk], pool = basePool();
     // Lift views keep jumpers without that lift: they go in their own column on the left.
     const useLane = !!mx.lift && !my.lift;
     const shown = [], lane = [], missing = new Map(), yVals = [];
@@ -871,7 +843,7 @@
       if (xv == null) { if (useLane) lane.push({ p, x: null, y: conv(my.kind, yv), lane: true }); else note(why(xk, p)); continue; }
       shown.push({ p, x: conv(mx.kind, xv), y: conv(my.kind, yv) });
     }
-    // "You" from the Add yourself form: exact values, drawn as a star
+    // "You": your own exact values, drawn as a star
     let meD = null, meMiss = null;
     if (me) {
       const xv = val(xk, me, -1), yv = val(yk, me, -1);
@@ -906,12 +878,12 @@
       return [e[0] - pad, e[1] + pad];
     };
     const yAll = meD ? all.concat([meD]) : all, y = d3.scaleLinear().domain(ext(yAll, d => d.y, 0.06, my.kind));
-    const yLab = room ? room(y.ticks(4).map(withUnit(my.kind, y.ticks(4)))) : (unitTick ? 48 : 30) + (small ? 0 : 6);               // room for the height labels
+    const yLab = room ? room(y.ticks(4).map(withUnit(my.kind, y.ticks(4)))) : unitTick ? 51 : small ? 30 : 36;               // room for the height labels
     const vaneW = vanes ? (small ? 34 : 88) : 0, vanePad = vanes ? (small ? 10 : 26) : 0;
     const m = { top: yTitle ? 36 : 10, right: small ? 12 : 26, bottom: bottom || (ratio ? 48 : 30), left: yLab + vaneW + vanePad };
     // the more people, the smaller the dots, so together they never cover more than a small part of the chart
-    const size = OPT.balls ? (small ? 6.5 : 9) : (small ? 5 : 6.5), area = (W - m.left - m.right) * (H - m.top - m.bottom);
-    const r = Math.max(size / 3, Math.min(size, Math.sqrt(area * (OPT.balls ? 0.09 : 0.055) / Math.PI / Math.max(1, all.length)))), gap = r * 2.15;
+    const size = small ? 6.1 : 8.6, area = (W - m.left - m.right) * (H - m.top - m.bottom);
+    const r = Math.max(size / 3, Math.min(size, Math.sqrt(area * 0.09 / Math.PI / Math.max(1, all.length)))), gap = r * 2.45;
 
     y.range([H - m.bottom, m.top]);
     const lowest = d3.min(yAll, d => d.y), floor = y.ticks(4)[0];
@@ -1030,7 +1002,7 @@
     const best = (w, spots, offPink = true, taken = [], air = 0) => {
       const near = (a, b) => d3.min(all, d => Math.hypot(Math.max(a - d.cx, 0, d.cx - a - w), Math.max(b - 11 - d.cy, 0, d.cy - b - 2)) - r);
       const onPink = b => offPink && med != null && !vanes && y(med) > b - 14 && y(med) < b + 5;
-      return spots(w).map(([a, b], i) => ({ a, b, n: (covers(a, b - 12, w, 15) + onPink(b) + (b < m.top + 10) + (air && b > H - m.bottom - 5 ? 9 : 0) + 2 * taken.filter(q => a < q[2] && a + w > q[0] && b - 11 < q[3] && b + 3 > q[1]).length) * 100 + i * 0.01 - (air && Math.min(air, near(a, b))) })).sort((p, q) => p.n - q.n)[0];
+      return spots(w).map(([a, b], i) => ({ a, b, n: (covers(a, b - 12, w, 15) + onPink(b) + (b < m.top + 10) + (air && b > H - m.bottom - 5 ? 9 : 0) + 50 * taken.filter(q => a < q[2] && a + w > q[0] && b - 11 < q[3] && b + 3 > q[1]).length) * 100 + i * 0.01 - (air && Math.min(air, near(a, b))) })).sort((p, q) => p.n - q.n)[0];
     };
     const labels = [];
     if (diag) {
@@ -1060,21 +1032,10 @@
     const all = shown.concat(lane);
     renderLede(pool);
 
-    if (meMiss) meNote = `Add your ${lower(meMiss.label)} to see your star here.`;
+    if (meMiss) meNote = `Enter your ${lower(plain(meMiss.label))} to see your star here.`;
     rendered = all;
-    const kind = state.namedOnly ? "named " : "";
-    const bits = [];
-    // who is in the left column, and who isn't on the chart at all
-    if (lane.length) bits.push(`The ${lane.length === 1 ? "one" : num(lane.length)} on the left didn't enter a ${mx.lift}.`);
-    for (const [msg, n] of missing) bits.push(`${num(n)} of ${num(pool.length)} ${msg}.`);
-    $("count").replaceChildren(!pool.length ? "No jumpers match this." : bits.length ? bits.join(" ") : pool.length === 1 ? `${jumpers(1, kind)} is on the chart.` : pool.length === 2 ? `Both ${kind}jumpers are on the chart.` : `All ${jumpers(pool.length, kind)} are on the chart.`, ...(UI === "words" ? [" ", ...press("Tap", "Click"), " a dot to see someone's stats."] : []));
-
-    // Median comparison: lifters vs the left column
-    const midOf = p => { if (my.band) { const b = my.band(p); return conv("len", (b.lo + b.hi) / 2); } return conv(my.kind, my.calc(p, p.i)); };
-    const fmtMed = v => my.kind === "ratio" ? v.toFixed(2) + "×" : my.kind === "plain" ? v.toFixed(1) : `${Math.round(v)} ${unit(my.kind)}`;
-    const cmp = $("compare");
-    cmp.hidden = !(useLane && shown.length >= 3 && lane.length >= 3);
-    if (!cmp.hidden) cmp.textContent = `Median ${lower(my.label)}: about ${fmtMed(d3.median(shown, d => midOf(d.p)))} for people who entered a ${mx.lift}, ${fmtMed(d3.median(lane, d => midOf(d.p)))} for people who didn't.`;
+    // under the chart: only who is missing from it (the column on the left has its own label)
+    $("count").textContent = [...missing].map(([msg, n]) => `${num(n)} ${msg}.`).join(" ");
 
     // ----- layout -----
     lastW = plotEl.clientWidth; lastH = plotEl.clientHeight;
@@ -1091,7 +1052,12 @@
 
     // ----- drawing -----
     const t = svg.transition().duration(animate && !reduced() ? 450 : 0).ease(d3.easeCubicOut);
-    if (svg.select("g.y").empty()) for (const c of ["y", "x", "vanes", "ref", "bars", "radar", "caps", "dots", "me", "labels"]) svg.append("g").attr("class", c);
+    if (svg.select("g.y").empty()) {
+      for (const c of ["y", "x", "vanes", "ref", "bars", "radar", "caps", "dots", "me", "labels"]) svg.append("g").attr("class", c);
+      svg.select("g.dots").attr("id", "dots");
+      svg.insert("use", "g.dots").attr("class", "shade").attr("href", "#dots").attr("y", 2);
+    }
+    svg.select("use.shade").style("--shade-w", 2 * r + "px");
     const gx = svg.select("g.x"), gy = svg.select("g.y"), gr = svg.select("g.ref"), gl = svg.select("g.labels");
     gx.attr("transform", `translate(0,${H - m.bottom})`).transition(t)
       .call(d3.axisBottom(x).tickValues(xt).tickSize(0).tickPadding(12).tickFormat(xText));
@@ -1111,7 +1077,7 @@
     if (laneW) {
       const lx = m.left + laneW + (small ? 4 : 9);
       gr.append("line").attr("class", "split").attr("x1", lx).attr("x2", lx).attr("y1", m.top).attr("y2", H - m.bottom + 6);
-      text(gl, "axis lane", m.left + laneW / 2, H - m.bottom + 21, /squat/.test(mx.lift) ? "No squat" : "No clean", "middle");
+      text(gl, "axis lane", m.left + laneW / 2, H - m.bottom + 21, "No answer", "middle");
     }
 
     // Layout 1: the height scale is a jump tester. One bar per 5 cm (2 in); the longer the bar, the more people reached it.
@@ -1134,9 +1100,10 @@
       gy.selectAll(".tick text").attr("opacity", d => Math.abs(y(d) - mb.cy) < 17 ? 0 : 1);   // make room for the median's own number
     } else { gv.selectAll("*").remove(); gy.selectAll(".tick text").attr("opacity", 1); }
 
+    const placed = [];
     const place = (cls, s, spots) => {
-      const node = text(gl, cls, 0, 0, s), at = A.best(node.node().getComputedTextLength(), spots, cls !== "medlabel");
-      node.attr("x", at.a).attr("y", at.b);
+      const node = text(gl, cls, 0, 0, s), w = node.node().getComputedTextLength(), at = A.best(w, spots, cls !== "medlabel", placed);
+      node.attr("x", at.a).attr("y", at.b); placed.push([at.a, at.b - 11, at.a + w, at.b + 3]);
     };
 
     // One-foot vs two-foot: a "same height" diagonal shows who is one-foot dominant at a glance
@@ -1184,8 +1151,9 @@
         update => update,
         exit => exit.transition(t).attr("r", 0).remove()
       )
-      .attr("class", d => "dot" + (d.p.handle ? " named" : "") + (ring(d.p) ? " ring" : "") + (d.p.i === state.focus ? " hot" : "") + (state.focus != null && d.p.i !== state.focus ? " dim" : ""))
-      .style("fill", d => paint(d.p))
+      .attr("class", d => "dot" + (d.p.handle ? " named" : "") + (d.p.i === state.focus ? " hot" : "") + (state.focus != null && d.p.i !== state.focus ? " dim" : ""))
+      .style("fill", d => `var(--shade, url(#dot-${look(d.p)}))`)
+      .style("stroke", d => `var(--shade-e, var(--dot-${look(d.p)}-e))`)
       .order()
       .transition(t)
       .attr("cx", d => d.cx).attr("cy", d => d.cy)
@@ -1222,7 +1190,6 @@
     } else radar(all.find(s => s.p.i === state.focus));
     if ($("tableDetails").open) renderTable();
     renderWit();
-    renderQuick();
   }
 
   function nearest(evt, radius) {
@@ -1272,9 +1239,8 @@
 
     const tags = badges(p);
     const who = document.createElement("div"); who.className = "who";
-    const name = document.createElement("span"); name.append(...(p.handle ? ("@" + p.handle).match(/[^._]+[._]*|[._]+/g).flatMap((s, i) => i ? [document.createElement("wbr"), s] : [s]) : ["Anonymous jumper"]));
+    const name = document.createElement("span"); name.append(...(p.handle ? ("@" + p.handle).match(/[^._]+[._]*|[._]+/g).flatMap((s, i) => i ? [document.createElement("wbr"), s] : [s]) : ["Anonymous"]));
     who.append(name);
-    if (tags.who) { const t = document.createElement("span"); t.className = "tag"; t.textContent = tags.who; name.after(t); }
     if (pin) {
       const x = document.createElement("button"); x.className = "close"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
       x.addEventListener("click", ev => {
@@ -1285,30 +1251,27 @@
       who.append(x);
     }
     const meta = document.createElement("div"); meta.className = "meta";
-    const sports = p.sports.length ? p.sports.map((s, i) => { s = s.replace("Long jump or triple jump", "Long or triple jump"); return i ? s.toLowerCase() : s; }).join(", ") : "No sports listed";
+    const sports = p.sports.length ? p.sports.map((s, i) => { s = s.replace("Long jump or triple jump", "Long or triple jump"); return i ? s.toLowerCase() : s; }).join(", ") : "";
     meta.textContent = sports;
 
     const dl = document.createElement("dl");
     const row = (k, v, key) => {
+      if (v == null) return;                          // no answer, no line
       const dt = document.createElement("dt"); dt.textContent = k;
-      const dd = document.createElement("dd"); dd.textContent = v ?? "no answer"; if (v == null) dd.className = "none";
+      const dd = document.createElement("dd"); dd.textContent = v;
       if (key && tags[key]) { const t = document.createElement("span"); t.className = "tag"; t.textContent = tags[key]; dd.prepend(t); }
       dl.append(dt, dd);
     };
-    row("One-foot vert", p.oneNoIdea ? "no idea" : fmtBand(p.one), "one");
+    row("One-foot vert", fmtBand(p.one), "one");
     row("Two-foot vert", fmtBand(p.two), "two");
-    if (STAT.edge(p) != null && !p.one.open && !p.two.open) row("Difference", `${Math.round(conv("len", STAT.edge(p)))} ${unit("len")}`, "edge");
-    row("Height", fmtHeight(p.height), "height");
-    row("Body weight", fmtNum("mass", p.weight), "weight");
+    row("Height", fmtHeight(p.height));
+    row("Body weight", fmtNum("mass", p.weight));
     const lift = v => v == null ? null : `${fmtNum("mass", v)}, ${(v / p.weight).toFixed(2)}×`;
     row("Back squat", lift(p.squat), "squat");
     row("Power clean", lift(p.clean), "clean");
     row("Hang clean", lift(p.hang), "hang");
     card.append(who, meta, dl);
 
-    if (p.handle && !pin) {
-      const h = document.createElement("div"); h.className = "hint"; h.textContent = "Click for Instagram"; card.append(h);
-    }
     if (p.handle && pin) {
       const a = document.createElement("a"); a.className = "ig"; a.target = "_blank"; a.rel = "noopener";
       if (DATA.sample) { a.setAttribute("aria-disabled", "true"); a.textContent = "Instagram link (sample data)"; }
@@ -1316,7 +1279,7 @@
       card.append(a);
       const you = document.createElement("div"); you.className = "youlinks";
       if (!DATA.sample) {
-        const share = document.createElement("button"); share.type = "button"; share.textContent = "Share this dot";
+        const share = document.createElement("button"); share.type = "button"; share.textContent = navigator.share ? "Share link" : "Copy link";
         share.addEventListener("click", async ev => {
           ev.stopPropagation();
           const url = personalUrl(p.handle);
@@ -1354,87 +1317,21 @@
     svg.selectAll("circle.dot.hot").raise();
     radar(d);
   }
-  // ---------- Badges on a jumper's card ----------
-  // Small tags, never a low ranking: "#1", "Top 3", "Top 10%", "Top 25%" or "Top half" next to a stat,
-  // plus size tags (3 shortest / tallest / lightest) and "All-rounder". Some jumpers get none.
+  // ---------- Tags on a jumper's card ----------
+  // Only for the best numbers: "#1", "Top 3" or "Top 10%". Never a low ranking.
   const STAT = {
     one: q => q.one ? mid(q.one) : null, two: q => q.two ? mid(q.two) : null,
-    squat: q => q.squat ? q.squat / q.weight : null, clean: q => q.clean ? q.clean / q.weight : null,
-    hang: q => q.hang ? q.hang / q.weight : null,
-    edge: q => q.one && q.two && mid(q.one) > mid(q.two) ? mid(q.one) - mid(q.two) : null,
+    squat: q => q.squat ? q.squat / q.weight : null, clean: q => q.clean ? q.clean / q.weight : null, hang: q => q.hang ? q.hang / q.weight : null,
   };
   function badges(p) {
-    const ranks = [];
-    for (const [k, f] of Object.entries(STAT)) {
-      const v = f(p); if (v == null) continue;
-      const others = people.filter(q => q.i !== p.i).map(f).filter(x => x != null);
-      if (others.length < 4) continue;
-      const rank = others.filter(x => x > v).length + 1, n = others.length + 1;
-      ranks.push({ k, rank, pct: rank / n });
-    }
-    const label = r => r.rank === 1 ? "#1" : r.rank <= 3 ? "Top 3" : r.pct <= .1 ? "Top 10%" : r.pct <= .25 ? "Top 25%" : r.pct <= .5 ? "Top half" : null;
     const out = {};
-    for (const r of ranks) if (r.rank <= 3 || r.pct <= .1) out[r.k] = label(r);
-    // plus their best performance tag, if it's in the top half (no tag otherwise: never a low ranking)
-    if (!ranks.some(r => out[r.k]) && ranks.length) {
-      const best = ranks.reduce((a, b) => (b.pct < a.pct ? b : a));
-      if (label(best)) out[best.k] = label(best);
+    for (const [k, f] of Object.entries(STAT)) {
+      const v = f(p), others = people.filter(q => q.i !== p.i).map(f).filter(x => x != null);
+      if (v == null || others.length < 4) continue;
+      const rank = others.filter(x => x > v).length + 1;
+      if (rank <= 3 || rank <= .1 * (others.length + 1)) out[k] = rank === 1 ? "#1" : rank <= 3 ? "Top 3" : "Top 10%";
     }
-    // size: the 3 shortest, tallest and lightest (never "heaviest")
-    const nth = (n, word) => (n === 1 ? "" : n === 2 ? "2nd " : "3rd ") + word;
-    const place = (f, better) => people.filter(q => q.i !== p.i && better(f(q), f(p))).length + 1;
-    const short = place(q => q.height, (a, b) => a < b), tall = place(q => q.height, (a, b) => a > b), light = place(q => q.weight, (a, b) => a < b);
-    if (short <= 3) out.height = nth(short, "shortest"); else if (tall <= 3) out.height = nth(tall, "tallest");
-    if (light <= 3) out.weight = nth(light, "lightest");
-    // jumps high for their size: one-foot vertical as a share of their height
-    if (p.one && !out.one) {
-      const rel = q => q.one ? mid(q.one) / q.height : null, others = people.filter(q => q.i !== p.i).map(rel).filter(x => x != null);
-      const r = others.filter(x => x > rel(p)).length + 1;
-      if (r <= 3) out.one = r === 1 ? "#1 for height" : "Top 3 for height";
-    }
-    // all-rounder: logged all three lifts and in the top half of each
-    if (["squat", "clean", "hang"].every(k => ranks.some(r => r.k === k && r.pct <= .5))) out.who = "Strong in all 3 lifts";
-    for (const k in out) if (out[k]) out[k] = out[k][0].toUpperCase() + out[k].slice(1);
     return out;
-  }
-
-  // The facts: label on the left, number on the right. A person is only linked when they're the best at
-  // something (tap the number to see their dot), never the worst.
-  function renderQuick() {
-    const dl = $("facts"); dl.replaceChildren();
-    const row = (label, value, p) => {
-      const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
-      dt.textContent = label;
-      if (p) {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = value; b.title = "Show this jumper";
-        b.addEventListener("click", () => { state.focus = p.i; render(); writeHash();
-          const r = rendered.find(q => q.p.i === p.i); plotEl.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" }); if (r) showCard(r, true); });
-        dd.append(b);
-      } else dd.textContent = value;
-      d.append(dt, dd); dl.append(d);
-    };
-    const both = people.filter(p => p.one && p.two), dom = both.filter(oneDom);
-    if (both.length >= 5) row("Jump higher off one foot than two", `${num(dom.length)} of ${num(both.length)}`);
-    // "or more" and "under" answers have no exact height, so no gap either
-    const gap = p => Math.abs(mid(p.one) - mid(p.two)), exact = both.filter(p => !p.one.open && !p.two.open);
-    if (exact.length >= 5) {
-      const big = exact.reduce((a, b) => (gap(b) > gap(a) ? b : a));
-      row("Biggest gap between one foot and two", `${Math.round(conv("len", gap(big)))} ${unit("len")}`, oneDom(big) ? big : null);
-    }
-    const sq = people.filter(p => p.squat);
-    if (sq.length >= 5) {
-      if (UI === "words") row("Typical back squat", `${d3.median(sq, p => p.squat / p.weight).toFixed(1)}× body weight`);
-      const best = sq.reduce((a, b) => (b.squat / b.weight > a.squat / a.weight ? b : a));
-      row("Strongest back squat", `${(best.squat / best.weight).toFixed(1)}× body weight`, best);
-    }
-    // a short jumper jumping high is a compliment, but it isn't "best" at anything, so no name or link
-    const quarter = d3.quantile(people.map(q => q.height).sort(d3.ascending), 0.25), short = people.filter(p => p.one && p.height <= quarter);
-    if (short.length) {
-      const top = short.reduce((a, b) => (mid(b.one) > mid(a.one) ? b : a));
-      // "under 179 cm" = 178 or less: one more than the tallest of them, in the unit on screen
-      const cap = imp() ? (Math.round(d3.max(short, p => p.height) / CM_PER_IN) + 1) * CM_PER_IN : Math.floor(d3.max(short, p => p.height)) + 1;
-      row(`Best jumper under ${fmtHeight(cap)} tall`, fmtBand(top.one));
-    }
   }
 
   function hideCard() {
@@ -1463,24 +1360,23 @@
     });
   }
   // =====================================================================
-  // "Add yourself": the viewer's own numbers, kept only in this browser
+  // The viewer's own numbers, kept only in this browser
   // =====================================================================
   const OWNER_HANDLE = "henrykgo"; // your Instagram handle without @. Shown on story images and the removal note.
   const ME_FIELDS = [
-    { k: "sex",    label: "Sex", select: ["", "Male", "Female"] },
     { k: "height", label: "Height", kind: "len", req: true, min: 120, max: 240 },
     { k: "weight", label: "Body weight", kind: "mass", req: true, min: 35, max: 250 },
-    { k: "one",    label: "One-foot vertical, with a run-up", kind: "len", req: true, min: 5, max: 160 },
-    { k: "two",    label: "Two-foot vertical, with a run-up", kind: "len", min: 5, max: 160 },
-    { k: "squat",  label: "Back squat, 1 rep", kind: "mass", min: 10, max: 450 },
-    { k: "clean",  label: "Power clean, 1 rep", kind: "mass", min: 10, max: 300 },
-    { k: "hang",   label: "Hang power clean, 1 rep", kind: "mass", min: 10, max: 300 },
+    { k: "one",    label: "One-foot vertical", kind: "len", req: true, min: 5, max: 160 },
+    { k: "two",    label: "Two-foot vertical", kind: "len", min: 5, max: 160 },
+    { k: "squat",  label: "Back squat", kind: "mass", min: 10, max: 450 },
+    { k: "clean",  label: "Power clean", kind: "mass", min: 10, max: 300 },
+    { k: "hang",   label: "Hang power clean", kind: "mass", min: 10, max: 300 },
   ];
 
   function mePerson(raw) {
     const band = v => v == null ? null : { lo: v, hi: v, label: "", exact: true };
     return {
-      i: -1, raw, sex: raw.sex || "Prefer not to say", sports: [], oneNoIdea: false,
+      i: -1, raw, sports: [],
       height: raw.height, weight: raw.weight, one: band(raw.one), two: band(raw.two),
       squat: raw.squat ?? null, clean: raw.clean ?? null, hang: raw.hang ?? null,
     };
@@ -1513,7 +1409,7 @@
   }
 
   function updateMeButton() {
-    $("meBtn").textContent = me ? "Your numbers" : "Add yourself";
+    $("meBtn").textContent = me ? "Edit your numbers" : "Enter your numbers";
   }
 
   function setMe(raw) {
@@ -1525,7 +1421,7 @@
     if (raw) $("plot").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
-  function numInput(name, value, min, max, req, placeholder) {
+  function numInput(name, value, min, max, req, placeholder = "") {
     const i = document.createElement("input");
     Object.assign(i, { type: "number", name, step: "any", min, max, required: !!req, placeholder });
     i.inputMode = "decimal";
@@ -1537,15 +1433,10 @@
     const box = $("meFields"); box.replaceChildren();
     for (const f of ME_FIELDS) {
       const lab = document.createElement("label"), span = document.createElement("span");
-      span.textContent = f.label + (f.kind ? ` (${unit(f.kind)})` : "") + (f.req ? " *" : "");
+      span.textContent = f.label + ` (${unit(f.kind)})` + (f.req ? "\u00a0*" : "");
       lab.append(span);
-      if (f.select) {
-        const sel = document.createElement("select"); sel.name = f.k;
-        for (const v of f.select) { const o = document.createElement("option"); o.value = v; o.textContent = v || "Rather not say"; sel.append(o); }
-        sel.value = me?.raw.sex || "";
-        lab.append(sel);
-      } else if (f.k === "height" && imp()) {
-        span.textContent = "Height (ft, in) *";
+      if (f.k === "height" && imp()) {
+        span.textContent = "Height (ft, in)\u00a0*";
         const total = me ? Math.round(me.height / CM_PER_IN) : null;
         const row = document.createElement("div"); row.className = "ftin";
         row.append(numInput("heightFt", total != null ? Math.floor(total / 12) : "", 4, 7, true, "ft"),
@@ -1553,7 +1444,7 @@
         lab.append(row);
       } else {
         const v = me && me.raw[f.k] != null ? +conv(f.kind, me.raw[f.k]).toFixed(1) : "";
-        lab.append(numInput(f.k, v, Math.floor(conv(f.kind, f.min)), Math.ceil(conv(f.kind, f.max)), f.req, unit(f.kind)));
+        lab.append(numInput(f.k, v, Math.floor(conv(f.kind, f.min)), Math.ceil(conv(f.kind, f.max)), f.req));
       }
       box.append(lab);
     }
@@ -1569,9 +1460,8 @@
     }
     const fd = new FormData(form);
     const num = k => { const v = fd.get(k); return v === null || v === "" ? null : +v; };
-    const raw = { sex: fd.get("sex") || "" };
+    const raw = {};
     for (const f of ME_FIELDS) {
-      if (f.select) continue;
       if (f.k === "height" && imp()) { raw.height = (num("heightFt") * 12 + (num("heightIn") || 0)) * CM_PER_IN; continue; }
       const v = num(f.k);
       raw[f.k] = v == null ? null : f.kind === "len" ? (imp() ? v * CM_PER_IN : v) : (imp() ? v / KG_TO_LB : v);
@@ -1588,73 +1478,30 @@
     return below === arr.length ? 100 : Math.min(99, Math.round(100 * below / arr.length));
   }
   function meStats() {
-    const s = {}, ones = people.filter(p => p.one);
-    s.n = ones.length;
-    s.onePct = pctBelow(ones.map(p => mid(p.one)), me.one.lo);
-    if (me.sex === "Male" || me.sex === "Female") {
-      const g = ones.filter(p => p.sex === me.sex);
-      if (g.length >= 10) { s.sexPct = pctBelow(g.map(p => mid(p.one)), me.one.lo); s.sexWord = me.sex === "Male" ? "men" : "women"; }
-    }
-    s.lifts = [];
-    for (const [k, name] of [["squat", "Back squat"], ["clean", "Power clean"], ["hang", "Hang power clean"]]) {
-      if (me[k] == null) continue;
-      const arr = people.filter(p => p[k]).map(p => p[k] / p.weight), rel = me[k] / me.weight;
-      s.lifts.push({ k, name, rel, pct: pctBelow(arr, rel), n: arr.length });
-    }
-    if (me.squat != null) {
-      const rel = me.squat / me.weight;
-      for (const w of [0.15, 0.25]) {
-        const g = people.filter(p => p.squat && p.one && Math.abs(p.squat / p.weight - rel) <= w);
-        if (g.length >= 5) { s.similar = { lo: Math.max(0, rel - w), hi: rel + w, n: g.length, med: d3.median(g, p => mid(p.one)) }; break; }
-      }
-    }
-    if (me.two) {
-      s.gap = me.one.lo - me.two.lo;
-      const both = people.filter(p => p.one && p.two);
-      if (both.length >= 5) s.oneDomPct = Math.round(100 * both.filter(p => mid(p.one) > mid(p.two)).length / both.length);
-    }
-    return s;
+    const cm = v => `${Math.round(conv("len", v))} ${unit("len")}`, times = v => v.toFixed(2) + "×", rows = [];
+    const add = (label, v, all, fmt) => { if (v != null) rows.push({ label, you: fmt(v), median: all.length < 5 ? "–" : fmt(d3.median(all)), pct: all.length < 5 ? 0 : pctBelow(all, v) }); };
+    add("One-foot vertical", me.one.lo, people.filter(p => p.one).map(p => mid(p.one)), cm);
+    add("Two-foot vertical", me.two && me.two.lo, people.filter(p => p.two).map(p => mid(p.two)), cm);
+    for (const [k, label] of [["squat", "Back squat"], ["clean", "Power clean"], ["hang", "Hang clean"]])
+      add(label, me[k] == null ? null : me[k] / me.weight, people.filter(p => p[k]).map(p => p[k] / p.weight), times);
+    return rows;
   }
-
   function renderMe(note) {
     const box = $("mestats");
     if (!me) { box.hidden = true; document.documentElement.removeAttribute("data-me"); return; }
     box.hidden = false; box.replaceChildren();
-    const h = document.createElement("h3"); h.textContent = "How you compare";
-    const ul = document.createElement("ul");
-    box.append(h, ul);
-    const B = t => ({ b: t });
-    const line = (...parts) => {
-      const li = document.createElement("li");
-      for (const p of parts.flat()) {
-        if (p && typeof p === "object") { const b = document.createElement("b"); b.textContent = p.b; li.append(b); }
-        else if (p) li.append(p);
-      }
-      ul.append(li);
-    };
-    const L = v => `${Math.round(conv("len", Math.abs(v)))} ${unit("len")}`;
-    const s = meStats();
-    // ranks only when they're in the top half; otherwise just the number
-    if (s.onePct >= 50) line("You jump higher than ", B(`${s.onePct}%`), " of the others.");
-    else line("You jump ", B(L(me.one.lo)), " off one foot.");
-    for (const l of s.lifts) {
-      if (l.pct >= 50) line(`You ${l.name.toLowerCase()} ${l.rel.toFixed(2)}× body weight, more than `, B(`${l.pct}%`), ".");
-      else line(`You ${l.name.toLowerCase()} `, B(`${l.rel.toFixed(2)}×`), " body weight.");
+    const put = (to, tag, text = "", cls = "") => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; to.append(e); return e; };
+    put(box, "h2", "How you compare");
+    const table = put(put(box, "div", "", "tablewrap"), "table", "", "wit-table"), head = table.createTHead().insertRow(), body = table.createTBody();
+    const rows = meStats(), beat = rows.some(r => r.pct >= 50);      // ranks only when they're in the top half; otherwise just the numbers
+    for (const h of ["", "You", "Median", ...(beat ? ["You beat"] : [])]) put(head, "th", h);
+    for (const r of rows) {
+      const tr = body.insertRow(); tr.insertCell().textContent = r.label;
+      put(tr.insertCell(), "b", r.you); tr.insertCell().textContent = r.median;
+      if (beat) put(tr.insertCell(), "b", r.pct >= 50 ? `${r.pct}%` : "");
     }
-    if (s.similar) {
-      const r = v => Math.round(conv("len", v)), d = r(me.one.lo) - r(s.similar.med), close = d === 0;   // from the two numbers on screen, so the sum is right
-      line("Others with your squat jump about ", B(L(s.similar.med)), close ? ", same as you." : d > 0 ? [". You're ", B(`${d} ${unit("len")} higher`), "."] : ".");
-    }
-    if (s.gap != null) {
-      const close = Math.abs(conv("len", s.gap)) < 1;
-      line(close ? "You jump the same off one foot and two." : ["You jump ", B(`${L(s.gap)} higher`), s.gap > 0 ? " off one foot than two." : " off two feet than one."]);
-    }
-    if (note) line(note);
-    const li = document.createElement("li"), a = document.createElement("a");
-    a.href = SURVEY_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Take the survey";
-    li.append(a, " to get a real dot.");
-    ul.append(li);
-    store.set("meH", box.offsetHeight);   // next visit: the page keeps this much room while it loads
+    if (note) put(box, "p", note, "fine");
+    store.set("meH2", box.offsetHeight);   // next visit: the page keeps this much room while it loads
   }
 
   // ---------- Story picture (1080 × 1920) ----------
@@ -1670,7 +1517,7 @@
     const out = [], others = people.filter(p => isMe || p.i !== subj.i), who = isMe ? "jumpers" : "others";
     if (subj.one) {
       const arr = others.filter(p => p.one).map(p => mid(p.one));
-      out.push({ key: "one", chip: "One-foot vertical", says: `${spoken(subj.one)} off one foot`, pct: arr.length < 5 ? 0 : pctBelow(arr, isMe ? subj.one.lo : mid(subj.one)),
+      out.push({ key: "one", chip: "Jump", says: `${spoken(subj.one)} off one foot`, pct: arr.length < 5 ? 0 : pctBelow(arr, isMe ? subj.one.lo : mid(subj.one)),
                  of: `${nb(`${num(arr.length)} ${who}`)} ${nb(arr.length < others.length ? "who knew theirs" : "in this survey")}` });
     }
     for (const [k, chip, lift] of [["squat", "Squat", "back squat"], ["clean", "Power clean", "power clean"], ["hang", "Hang clean", "hang clean"]]) {
@@ -1711,7 +1558,7 @@
     if (sub && sub.isMe) {
       // you choose what goes on your story; it starts on your strongest stat
       if (!sub.stats.some(s => s.key === storyChoice) && storyChoice !== "chart") storyChoice = bestStat(sub.stats)?.key || "chart";
-      for (const o of [...sub.stats, { key: "chart", chip: "Just the chart" }]) {
+      for (const o of [...sub.stats, { key: "chart", chip: "Chart only" }]) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = o.chip;
         b.setAttribute("aria-pressed", o.key === storyChoice);
         b.addEventListener("click", () => { storyChoice = o.key; makeStory(false); });
@@ -1727,6 +1574,7 @@
     $("storyImg").src = storyUrl; $("storyImg").alt = alt;
     $("storyDownload").href = storyUrl;
     $("storyShare").hidden = !(navigator.canShare && navigator.canShare({ files: [storyFile] }));
+    $("storyHint").hidden = !$("storyShare").hidden || !matchMedia("(pointer: coarse)").matches;     // phones that can't share pictures
     if (open && !$("storyDlg").open) $("storyDlg").showModal();
   }
 
@@ -1812,7 +1660,7 @@
     // the chart, laid out for this picture
     const copy = d => ({ ...d }), top = y + 8, foot = 552, mine = D.meD && copy(D.meD);
     const room = labels => { font(400, 13); return Math.ceil(d3.max(labels, s => g.measureText(s).width) || 0) + 8; };      // the widest number starts at the edge
-    const A = arrange({ ...D, shown: D.shown.map(copy), lane: D.lane.map(copy), meD: mine }, IN, foot - 30 - top, { small: true, vanes: false, unitTick: true, bottom: 48, room });
+    const A = arrange({ ...D, shown: D.shown.map(copy), lane: D.lane.map(copy), meD: mine }, IN, foot - 14 - top, { small: true, vanes: false, unitTick: true, bottom: 48, room });
     const { m, r } = A, floor = A.H - m.bottom, end = IN - m.right;
     g.save(); g.translate(PAD, top);
     for (const v of A.yt) { line(m.left, A.y(v), end, A.y(v), C("grid")); if (A.med == null || Math.abs(A.y(v) - A.y(A.med)) >= 17) text(A.yText(v), A.yLab - 8, A.y(v) + 4.5, { align: "right" }); }
@@ -1822,7 +1670,7 @@
     if (A.laneW) {
       const lx = m.left + A.laneW + 4;
       line(lx, m.top, lx, floor + 6, C("axis"));
-      text(/squat/.test(D.mx.lift) ? "No squat" : "No clean", m.left + A.laneW / 2, floor + 21, { align: "center" });
+      text("No answer", m.left + A.laneW / 2, floor + 21, { align: "center" });
     }
     if (A.med != null) {
       line(m.left, A.y(A.med), end, A.y(A.med), PINK, 1.5);
@@ -1837,7 +1685,7 @@
       line(m.left, focus.cy, focus.cx - r - 5, focus.cy, INK, 1, 0.45);
       for (const s of focus.segs) line(...s, PINK, 3, 0.35);
     }
-    for (const pass of OPT.balls ? ["shadow", "ball"] : ["ball"]) for (const d of order) dot(d.cx, d.cy, hot(d) ? r + 2 : r, hot(d) ? "hot" : plain(d.p), pass);
+    for (const pass of ["shadow", "dot"]) for (const d of order) dot(d.cx, d.cy, hot(d) ? r + 2 : r, hot(d) ? "hot" : plain(d.p), pass);
     const tips = [];
     for (const d of A.all) for (const dir of d.caps) {
       const [ux, uy, turn] = { up: [0, -1, 0], down: [0, 1, 180], right: [1, 0, 90], left: [-1, 0, -90] }[dir], k = (hot(d) ? r + 2 : r) + 6, cx = d.cx + ux * k, cy = d.cy + uy * k;
@@ -1859,23 +1707,17 @@
     for (const [s, spots] of A.labels) { font(400, 13); const q = A.best(g.measureText(s).width, spots, true, taken, 18); text(s, q.a, q.b, { halo: true }); }
     g.restore();
 
-    text("Get your own dot on the chart:", PAD, foot, { size: 15, color: INK2 });
-    text(pageUrl(), PAD, foot + 22, { size: 16, weight: 600, color: INK });
+    text(pageUrl(), PAD, foot + 20, { size: 16, weight: 600, color: INK });
     return { canvas, alt: `${title}${/\?$/.test(title) ? "" : "."} ${said.map(w => w.b || w).join("")} A chart of ${D.my.label.toLowerCase()} against ${D.mx.label.toLowerCase()}, one dot per jumper.` };
 
-    // one dot: a shaded ball where the page has balls, flat where the page is flat
-    function dot(cx, cy, rr, c, pass) {
+    // one dot, the same as on the page (first all the shadows, then all the dots)
+    function dot(cx, cy, rr, c, pass = "dot") {
+      const { stops, edge } = dotLook(c === "s3" ? "anon" : c), at = ([a, b]) => [cx - rr + a * 2 * rr, cy - rr + b * 2 * rr];
+      const shade = g.createRadialGradient(...at(DOT.light), 0, ...at(DOT.middle), DOT.reach * 2 * rr);
+      for (const [col, k] of stops) shade.addColorStop(parseFloat(k) / 100, col);
       g.save(); g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2);
-      if (OPT.balls) {
-        if (pass === "shadow") { g.shadowColor = "rgba(22,24,29,.2)"; g.shadowBlur = 18; g.shadowOffsetY = 9; }
-        const at = (a, b) => [cx - rr + a * 2 * rr, cy - rr + b * 2 * rr], shade = g.createRadialGradient(...at(0.33, 0.25), 0, ...at(0.42, 0.36), 0.68 * 2 * rr);
-        for (const [o, col] of BALLS[c === "s3" ? "anon" : c]) shade.addColorStop(parseFloat(o) / 100, col);
-        g.fillStyle = shade; g.fill();
-      } else {
-        const ringed = c === "s3";
-        g.fillStyle = ringed ? BG : c === "hot" ? PINK : C(c); g.fill();
-        g.lineWidth = 1.5; g.strokeStyle = ringed ? C("anon") : BG; g.stroke();
-      }
+      if (pass === "shadow") { g.shadowColor = "#16181d57"; g.shadowBlur = 9.6; g.shadowOffsetY = 6; }
+      g.fillStyle = shade; g.fill(); g.shadowColor = "transparent"; g.lineWidth = DOT.edge; g.strokeStyle = edge; g.stroke();
       g.restore();
     }
   }
